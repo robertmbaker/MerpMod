@@ -105,7 +105,7 @@ unsigned char pad4[8];
 long modauthorop;
 unsigned char authname[16];
 long modbuildop;
-unsigned char modbuild[16];
+unsigned char modbuild[MOD_ALT_ID_CHARS];
 char	pad5[8];
 long modinfoop;
 unsigned char modinfo[];
@@ -151,7 +151,7 @@ pad4:   OpDelim,
 modauthorop :  OpModAuthor,
 authname :  "Adrian Pistritto",
 modbuildop : OpModBuild,
-modbuild :  STRI(MOD_BUILD),
+modbuild :  MOD_ALT_ID,
 pad5	:	OpDelim,
 
 modinfoop : OpModInfo,

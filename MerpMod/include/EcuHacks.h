@@ -23,7 +23,6 @@
 #define CONCAT_THREE_STR(x,y,z) CONCAT_STR(CONCAT_STR(x,y),z)
 #define STRINGIFY(x) #x
 #define STRI(x) STRINGIFY(x)
-#define JOIN(x, y, symbol) x STRI(symbol) y
 
 //Section Macros
 #define ROMCODE  __attribute__ ((section ("RomHole_Code"),aligned(4)))
@@ -63,7 +62,7 @@
 //define identifiers after loading ECU target
 #define MOD_DATE CONCAT_THREE(MOD_YEAR, MOD_MONTH, MOD_DAY)
 #define MOD_CALIBRATION_ID CONCAT(ECU_CALID_BASE, MOD_VERSION)
-#define MOD_ALT_ID JOIN(STRI(ECU_CALIBRATION_ID),JOIN(STRI(MOD_CALIBRATION_ID),STRI(MOD_DATE),.),.)
+#define MOD_ALT_ID STRI(ECU_CALIBRATION_ID.MOD_CALIBRATION_ID.MOD_DATE)
 #define MOD_ALT_ID_CHARS (24)
 
 #if defined(pResumeFlags) && defined(pCoastFlags)
