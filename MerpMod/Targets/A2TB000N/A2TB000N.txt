@@ -1,0 +1,72 @@
+SECTIONS
+{
+	REVLIM_START 0x0003B898 : AT (0x0003B898)
+	{
+		*(RevLimit)
+	}
+	SPARK_CUT_OCR_START 0x0000A7E0 : AT (0x0000A7EA)
+	{
+		*(SparkCutOCRhook)
+	}
+	SPARK_CUT_GR_START 0x0000A85A : AT (0x0000A85A)
+	{
+		*(SparkCutGRhook)
+	}
+	hPull2DFloatRamInjectStart 0x000020B4 : AT (0x000020B4)
+	{
+		*(Pull2DFloatRamInjectStart)
+	}
+	hPull3DFloatRamInjectStart 0x00002168 : AT (0x00002168)
+	{
+		*(Pull3DFloatRamInjectStart)
+	}
+	SSM_B7_WRITE 0x000EFB00 : AT (0x000EFB00)
+	{
+		KEEP(*(SvcWriteB7Code))
+	}
+	ASSERT(SIZEOF(SSM_B7_WRITE) == 0 || SIZEOF(SSM_B7_WRITE) == 276,
+	       "B7 writer size changed: revalidate handler and metadata")
+	ASSERT((ADDR(SSM_B7_WRITE) & 3) == 0, "B7 writer must be dword aligned")
+	ASSERT(ADDR(SSM_B7_WRITE) + SIZEOF(SSM_B7_WRITE) <= 0x000F0000,
+	       "B7 writer exceeds verified ROM pocket")
+	ASSERT(SIZEOF(SSM_B7_WRITE) == 0 ||
+	       ADDR(ROMHOLE_START) + SIZEOF(ROMHOLE_START) <= ADDR(SSM_B7_WRITE),
+	       "MerpMod ROM hole overlaps B7 writer pocket")
+	hSvcReadA8EnhancedStart 0x000939D8 : AT (0x000939D8)
+	{
+		*(SvcReadA8EnhancedStart)
+	}
+	PUSH_V2_CODE 0x000BF400 : AT (0x000BF400)
+	{
+		_PushV2Start = .;
+		KEEP(*(PushV2Code))
+		KEEP(*(PushV2Data))
+		_PushV2End = .;
+	}
+	ASSERT(_PushV2End <= 0x000C0000, "Push v2 exceeds the reserved A2TB000N ROM pocket")
+	ASSERT(_PushV2End <= ADDR(SSM_B7_WRITE), "Push v2 overlaps B7")
+	ASSERT(ADDR(ROMHOLE_START) + SIZEOF(ROMHOLE_START) <= ADDR(SSM_B7_WRITE), "ROM hole reaches the reserved telemetry/B7 pockets")
+	ROMHOLE_START 0x000E1E30 : AT (0x000E1E30)
+	{
+		*(RomHole_Identifier)
+		*(RomHole_Misc)
+		*(RomHole_SpeedDensityTables)
+		*(RomHole_RevLimTables)
+		*(RomHole_CelFlashTables)
+		*(RomHole_POLFHackTables)
+		*(RomHole_BoostHackTables)
+		*(RomHole_TimingHackTables)
+		*(RomHole_MapSwitchTables)
+		*(RomHole_ProgModeTables)
+		*(RomHole_PortLoggerTables)
+		*(RomHole_Vin)
+		*(RomHole_Code)
+		*(RomHole_Functions)
+		*(RomHole_RomHoleEndMarker)
+	}
+	RAMHOLE_START 0xFFFFAFB0 : AT (0xFFFFAFB0)
+	{
+		*(RamHole)
+	}
+}
+	

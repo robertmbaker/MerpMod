@@ -1,0 +1,31 @@
+/* Offline protocol test: build as a standalone host/simulator C program. */
+#include "DynamicPush.h"
+
+int main(void)
+{
+    unsigned char request[8] = {0xD1, 7, 5, 1, 0, 0, 0, 0};
+    volatile unsigned char result[8];
+    unsigned short selection = 0;
+    unsigned short ticks = 0;
+    if (!push_select(request, &selection, &ticks) || selection != 0x0751 || ticks != 1990) return 1;
+    ticks = 503;
+    if (!push_select(request, &selection, &ticks) || selection != 0x0751 || ticks != 1993) return 9;
+    ticks = 1990;
+    push_sample(result, selection, push_quantize(0.9f, 1000.0f), push_quantize(2500.0f, 1.0f));
+    if (result[0] != 0xD2 || result[1] != 7 || result[2] != 5 || result[3] != 3 || result[4] != 0x84 ||
+        result[5] != 1 || result[6] != 9 || result[7] != 0xC4) return 2;
+    request[3] = 5;
+    if (push_select(request, &selection, &ticks) || selection != 0x0751 || ticks != 1990) return 3;
+    request[3] = 0;
+    request[2] = 255;
+    if (push_select(request, &selection, &ticks)) return 4;
+    request[2] = 0;
+    request[7] = 1;
+    if (push_select(request, &selection, &ticks)) return 5;
+    request[7] = 0;
+    if (!push_select(request, &selection, &ticks) || selection || ticks) return 6;
+    if (push_quantize(-50.25f, 100.0f) != -5025 || push_quantize(32768.0f, 1.0f) != -32768) return 7;
+    push_sample(result, 0x0730, -32768, 0);
+    if (result[3] != 0x80 || result[4] != 0 || result[5] != 0 || result[6] != 0 || result[7] != 0) return 8;
+    return 0;
+}

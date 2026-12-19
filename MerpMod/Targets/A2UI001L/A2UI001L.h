@@ -33,7 +33,7 @@
 #define E85_HACKS 0
 #define AVCS_HACKS 0
 #define CAN_HACKS 1
-#define RAM_PERSIST 0
+#define RAM_PERSIST 1 // preserve the reserved live-tuning region across soft reset
 #define DYN_RAMTUNING 1
 #define RAM_HOLE_SCANNER 0
 
@@ -47,7 +47,7 @@
 #define dCalId (0x00002000)
 #define dEcuId (0x000D2658)
 #define dRomHoleStart (0x000DF810)
-#define pRamHoleStart (0xFFFFB500)
+#define pRamHoleStart (0xFFFFB800) // above OEM 100x8-byte ring [B4E0,B800)
 #define pRamHoleEnd (0xFFFFBCFF)
 #define sPull2DFloat (0x000020AC)
 #define sPull3DFloat (0x00002160)
@@ -232,6 +232,10 @@
 #define pInjectorPulseWidth ((float*)0xFFFF7B9C)
 #define pInjectorLatency ((float*)0xFFFF7BB0)
 #define pIntakeAirTemp ((float*)0xFFFF5CA4)
+// Processed temperatures, proven from matching producer instruction streams.
+// These are not aliases for the raw sensor floats above.
+#define pIntakeChargeTemp ((float*)0xFFFF6A48)
+#define pEngineCoolantTemperature ((float*)0xFFFF6A3C)
 #define pMassAirFlow ((float*)0xFFFF5CD8)
 #define pMafSensorVoltage ((short*)0xFFFF5C02)
 #define pEngineLoad ((float*)0xFFFF6AD4)
@@ -273,3 +277,48 @@
 #define hPull2DFloatRamInjectEnd (0x000020DC)
 #define hPull3DFloatRamInjectStart (0x00002168)
 #define hPull3DFloatRamInjectEnd (0x0000218C)
+
+// A8 RAM reads and B7 RAM writes confirmed on the bench by the user.
+// This target has its own switches; preserve command-line opt-outs.
+#define SSM_A8_TARGET_VALIDATED 1
+#define SSM_B7_TARGET_VALIDATED 1
+#ifndef A8_ENHANCED
+#define A8_ENHANCED 0 // reader source not included; see SsmA8Read.h
+#endif
+#ifndef SSM_B7_WRITE
+#if SSM_B7_TARGET_VALIDATED && DYN_RAMTUNING
+#define SSM_B7_WRITE 1
+#else
+#define SSM_B7_WRITE 0
+#endif
+#endif
+#define SSM_A8_ROM_START 0x0008F170
+#define SSM_A8_ROM_LIMIT 0x0008F2E4
+#define SSM_A8_RX_BASE 0xFFFFA700
+#define SSM_A8_TX_HDR 0xFFFFA7FF
+#define SSM_A8_TX_VALUES 0xFFFFA800
+#define SSM_A8_RECV 0x00091F76
+#define SSM_A8_SEND 0x00091F12
+#define SSM_A8_NRC 0x0008E16C
+#define SSM_A8_FINAL 0x000919E2
+#define SSM_A8_GETTERS 0x0005C664
+#define SSM_A8_ID_LIMIT 0x350
+#define SSM_A8_TRAILER 0x0008F76C
+#define SSM_B7_ROM_START 0x000FF9E0
+#define SSM_B7_ROM_LIMIT 0x000FFAF8
+#define SSM_B7_DISPATCH_PTR 0x0008F6BC
+#define SSM_B7_ORIGINAL_HANDLER 0x0008F3BC
+#define SSM_B7_RAM_START 0xFFFF3000
+#define SSM_B7_RAM_END 0xFFFFBFFF
+#define SSM_B7_RX_STAGING 0xFFFFA702
+#define SSM_B7_TX_BUFFER 0xFFFFA7FF
+#define SSM_B7_TX_COUNT 0xFFFFA858
+// Current RamHole prefix is 4 bytes; include ROMtoRAMArrayOffset in the
+// writable window. The ELF verifier MUST confirm actual linked addresses.
+#define SSM_B7_WINDOW_START 0x00FFB974
+#define SSM_B7_WINDOW_END 0x00FFBD00
+#define SSM_B7_RECV 0x00091F76
+#define SSM_B7_SEND 0x00091F12
+#define SSM_B7_NRC 0x0008E16C
+#define SSM_B7_FINAL 0x000919E2
+#define SSM_B7_TRAILER 0x0008F76C

@@ -22,6 +22,7 @@ C_OBJS=$(C_SRC:%.c=$(BUILDDIR)/%.o)
 
 A_SRC=$(shell find $(PROJDIR) -name "*.s" ! -path "$(PROJDIR)/build/*")
 A_OBJS=$(A_SRC:%.s=$(BUILDDIR)/%.o)
+A_INC=$(wildcard $(PROJDIR)/asm/*.inc)
 
 OBJS=$(C_OBJS) $(A_OBJS) $(LIBS)
 
@@ -57,6 +58,7 @@ $(LIBS): | build-dir
 libgen: $(LIBS)
 
 # compile
+$(C_OBJS): $(MAIN_INC) $(TARGET_INC)
 $(C_OBJS):\
     CFLAGS=\
         -Wall\
@@ -87,10 +89,14 @@ $(BUILDDIR)/%.o: %.c | build-dir
 compile: $(C_OBJS)
 
 # assemble
-$(A_OBJS):
+$(A_OBJS): $(A_INC) $(MAIN_INC) $(TARGET_INC)
     ASFLAGS=\
+        --isa=sh2e\
+        --big\
+        --fatal-warnings\
         -renesas\
         -I "$(BUILDDIR)"\
+        -I "$(PROJDIR)/asm"\
         --gdwarf2
 $(BUILDDIR)/%.o: %.s | compile build-dir
 	@echo

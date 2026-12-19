@@ -1,56 +1,28 @@
 @echo off
-
-set TCDIR=%cd%
-set FILEPATH=%1
-set FILENAME=%2
-set FILEDIR=%3
-set PROJDIR=%4
-set CONFIGNAME=%5
-
-REM set environment
-set TARGET_LIB=%TCDIR%\Sh-elf\sh-elf\lib
-set PATH=%TCDIR%\Sh-elf\bin;%TCDIR%\sh-elf\sh-elf\bin;%TCDIR%\sh-elf\libexec\gcc\sh-elf\4.7-GNUSH_v13.01;C:\Windows\System32
-set TARGET_M2_LIB=%TCDIR%\Sh-elf\sh-elf\lib\m2
-set TEMPDIR=%TEMPDIR%
-set LIB_TARGET_INCLUDE=%TCDIR%\Sh-elf\lib\gcc\sh-elf\4.7-GNUSH_v13.01\include
-set TARGET_INCLUDE=%TCDIR%\Sh-elf\sh-elf\include
-set LIB_M2_LIB=%TCDIR%\Sh-elf\lib\gcc\sh-elf\4.7-GNUSH_v13.01\m2
-set INCLUDE=%TCDIR%\Sh-elf\include
-
-set BUILDDIR=%PROJDIR%\build\%CONFIGNAME%\work
-
-@REM REM Debug environment
-@REM echo %TCDIR% >> %BUILDDIR%\compile.log
-@REM echo %TARGETROM% >> %BUILDDIR%\compile.log
-@REM echo %PROJNAME% >> %BUILDDIR%\compile.log
-@REM echo %CONFIGNAME% >> %BUILDDIR%\compile.log
-@REM echo %TEMPDIR% >> %BUILDDIR%\compile.log
-@REM echo %PROJDIR% >> %BUILDDIR%\compile.log
-@REM echo %WORKSPDIR% >> %BUILDDIR%\compile.log
-
-REM check for a custom flags file for the current file and use those
-if exist %FILEDIR%\%FILENAME%.winflags (
-    set /P FLAGS=<%FILEDIR%\%FILENAME%.winflags
-) ELSE (
-REM use default flags
-    set FLAGS=^
-    -Wall ^
-    -c ^
-    -x c ^
-    -m2e ^
-    -mrenesas ^
-    -mieee ^
-    -I "%TCDIR%\sh-elf\sh-elf\optlibinc" ^
-    -I "%TCDIR%\sh-elf\lib\gcc\sh-elf\4.7-GNUSH_v13.01\optlibinc" ^
-    -I "%PROJDIR%\include" ^
-    -I "%PROJDIR%\Targets\%CONFIGNAME%" ^
-    -D _TARGET_HEADER_=%CONFIGNAME%.h ^
-    -nostdinc ^
-    -g ^
-    -g2 ^
-    -o ^
-    "%BUILDDIR%\%FILENAME%.o"
+setlocal
+set "FILEPATH=%~f1"
+set "FILENAME=%~2"
+set "FILEDIR=%~f3"
+call "%~dp0HewBuildEnv.bat" "%~4" "%~5" "MerpMod"
+if errorlevel 1 exit /b 1
+set FLAGS=-Wall -c -x c -m2e -mb -mrenesas -mieee -I "%TCDIR%\sh-elf\sh-elf\optlibinc" -I "%PROJDIR%\include" -I "%PROJDIR%\Targets\%CONFIGNAME%" -D _TARGET_HEADER_=%CONFIGNAME%.h -nostdinc -g -g2 -o "%BUILDDIR%\%FILENAME%.o"
+if exist "%FILEDIR%\%FILENAME%.winflags" set /P FLAGS=<"%FILEDIR%\%FILENAME%.winflags"
+set "EXPECTED=%BUILDDIR%\%FILENAME%.o"
+if exist "%FILEDIR%\%FILENAME%.asmflags" set "EXPECTED=%BUILDDIR%\%FILENAME%.s"
+if exist "%EXPECTED%" del /q "%EXPECTED%"
+rem CALL expands the trusted source .winflags placeholders after reading them.
+rem Feature overrides apply to ordinary C AND generated assembly configuration.
+call "%TOOLBIN%\sh-elf-gcc.exe" %FLAGS% -mb %FEATURE_FLAGS% "%FILEPATH%"
+if errorlevel 1 goto :compile_failed
+if not exist "%EXPECTED%" (
+    >"%OUTDIR%\build.failed" echo Missing compiler output
+    echo [ERROR] Compiler did not produce "%EXPECTED%".
+    exit /b 1
 )
-
-REM use CALL here to force expansion of %FLAGS% when read in from input file
-CALL sh-elf-gcc %FLAGS% %FILEPATH%
+exit /b 0
+:compile_failed
+set "RESULT=%ERRORLEVEL%"
+>"%OUTDIR%\build.failed" echo Compilation failed
+if exist "%EXPECTED%" del /q "%EXPECTED%"
+echo [ERROR] Compilation failed for "%FILEPATH%" with errorlevel %RESULT%.
+exit /b %RESULT%

@@ -260,6 +260,8 @@ DEFINERAMVAR("MerpMod SD Airflow Maf Sensor",MafFromSensor,"float","E1106");
 DEFINERAMVAR("MerpMod SD Atmospheric Compensation",AtmosphericCompensation,"float","E1103");
 DEFINERAMVAR("MerpMod SD Blending Ratio",SDMafBlendRatio,"float","E1104");
 DEFINERAMVAR("MerpMod SD Airflow Blending",SDMafFromBlend,"float","E1105");
+DEFINERAMVAR("MerpMod SD Intake Air Temp Compensation",SdIatComp,"float","E");
+DEFINERAMVAR("MerpMod SD Engine Coolant Temp Compensation",SdEctComp,"float","E");
 DEFNEW3D("Volumetric Efficiency Table 1",VolumetricEfficiencyTable1);
 
 #if SWITCH_HACKS
@@ -280,9 +282,13 @@ DEFINERAMVAR("MerpMod Delta MAP Compensation Direct",DeltaMapCompensation,"float
 
 DEFNEW3D("Atmospheric Pressure Compensation",AtmosphericCompensationTable);
 DEFNEW3D("SD Blending Table",SDBlendingTable);
+DEFNEW3D("SD Airflow Compensation (Intake Temp)",SdIatCompTable);
+DEFNEW3D("SD Airflow Compensation (ECT)",SdEctCompTable);
+DEFNEW1D("SD Airflow Compensation (Global Enable)",SdCompEnable);
 DEFNEW1D("Engine Displacement",Displacement);
 DEFNEW1D("Mass Airflow Mode",DefaultMafMode);
 DEFNEW1D("Speed Density Constant",SpeedDensityConstant);
+DEFNEW1D("Speed Density Constant Reference and Correct",SpeedDensityConstantRef);
 
 
 #endif

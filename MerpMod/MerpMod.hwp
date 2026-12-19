@@ -9,6 +9,7 @@
 [TOOL_CHAIN]
 "KPIT GNUSH [ELF] Toolchain" "v13.01" 
 [CONFIGURATIONS]
+"A2TB000N" "C:\Dev\MerpMod\MerpMod\A2TB000N" 
 "A2UI001L" "C:\Dev\MerpMod\MerpMod\A2UI001L" 
 "AZ1G202G" "C:\Dev\MerpMod\MerpMod\AZ1G202G" 
 [BUILD_PHASES]
@@ -159,6 +160,9 @@
 "Project Generator Setup File" "$(PROJDIR)\MerpMod.pgs" 
 [MAPPINGS]
 [PROJECT_FILES]
+"C:\Dev\MerpMod\MerpMod\Targets\A2TB000N\A2TB000N.h" "User" "C header file|Targets|USDM|LGT|A2TB000N_USDM_2008_LGT_MT" 2 
+"C:\Dev\MerpMod\MerpMod\Targets\A2TB000N\A2TB000N.txt" "User" "C header file|Targets|USDM|LGT|A2TB000N_USDM_2008_LGT_MT" 2 
+"C:\Dev\MerpMod\MerpMod\Targets\A2TB000N\A2TB000NConfig.h" "User" "C header file|Targets|USDM|LGT|A2TB000N_USDM_2008_LGT_MT" 2 
 "C:\Dev\MerpMod\MerpMod\Targets\A2UG002T\A2UG002T.h" "User" "C header file|Targets|USDM|LGT|A2UG002T_USDM_2007_LGT_MT" 2 
 "C:\Dev\MerpMod\MerpMod\Targets\A2UG002T\A2UG002T.map" "User" "C header file|Targets|USDM|LGT|A2UG002T_USDM_2007_LGT_MT" 2 
 "C:\Dev\MerpMod\MerpMod\Targets\A2UG002T\A2UG002T.txt" "User" "C header file|Targets|USDM|LGT|A2UG002T_USDM_2007_LGT_MT" 2 
@@ -423,6 +427,7 @@
 "C header file|Targets|USDM|FXT" "" 
 "C header file|Targets|USDM|FXT|A2WC412I_USDM_2005_FXT" "" 
 "C header file|Targets|USDM|LGT" "" 
+"C header file|Targets|USDM|LGT|A2TB000N_USDM_2008_LGT_MT" "" 
 "C header file|Targets|USDM|LGT|A2UG002T_USDM_2007_LGT_MT" "" 
 "C header file|Targets|USDM|LGT|A2UI001L_USDM_2007_LGT_SPECB" "" 
 "C header file|Targets|USDM|LGT|A2WC522N_USDM_2005_LGT_MT" "" 
@@ -460,6 +465,219 @@
 [SESSIONS]
 "DefaultSession" "C:\Dev\MerpMod\MerpMod\DefaultSession.hsf" 0 
 [GENERAL_DATA_SESSION_DefaultSession]
+[OPTIONS_A2TB000N_Assemble]
+"Assembly source file" "0e3443d895fc6d10" 11 
+"C:\Dev\MerpMod\MerpMod\asm\DynamicRamtunePatch.s" "0e3443d895fc6d10" 11 
+"C:\Dev\MerpMod\MerpMod\asm\ResetHandler.s" "0e3443d895fc6d10" 11 
+[OPTIONS_A2TB000N_Compile]
+"C source file" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\BlendAndSwitch.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\BoostHacks.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\CelFlash.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\CustomCan.c" "001c90eea5317d10" 10 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\Definition.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\DynamicRamtune.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\EcuHacks.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\FailSafes.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\FuelHacks.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\FuelPressure.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\Functions.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\Identifier.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\Initializer.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\InputHandler.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\Metadata.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\PortLogger.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\ProgMode.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\PullRamHooks.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\RamHoleScanner.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\RevLimiter.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\SparkHacks.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\SpeedDensity.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\SwitchChecks.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\TimingHacks.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\WideBand.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\tables\BoostHackTables.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\tables\CelFlashTables.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\tables\CustomCanTables.c" "096d223fa5317d10" 10 
+"C:\Dev\MerpMod\MerpMod\tables\FuelHackTables.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\tables\MapSwitchTables.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\tables\MiscInputTables.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\tables\ProgModeTables.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\tables\RevLimiterTables.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\tables\SpeedDensityTables.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\tables\TimingHackTables.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\tests\CelFlashTests.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\tests\CustomCanTests.c" "09bf9e7fa5317d10" 10 
+"C:\Dev\MerpMod\MerpMod\tests\DynamicRamtuneTests.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\tests\GenericTests.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\tests\ProgModeTests.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\tests\RevLimiterTests.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\tests\SpeedDensityTests.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\tests\TableHackTests.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\tests\TestUtilities.c" "0e3443d895fc6d10" 10 
+[OPTIONS_A2TB000N_CreateEnv]
+"Single Shot" "0972defb7aa17d10" 8 
+[OPTIONS_A2TB000N_GNU Assembler]
+"Assembly source file" "00d2355d11fc6d10" 5 
+"C:\Dev\MerpMod\MerpMod\asm\DynamicRamtunePatch.s" "0ef927b8b1fc6d10" 5 
+"C:\Dev\MerpMod\MerpMod\asm\ResetHandler.s" "0ef927b8b1fc6d10" 5 
+[OPTIONS_A2TB000N_GNU Compiler]
+"C source file" "0c261254f1fc6d10" 2 
+"C++ source file" "0c261254f1fc6d10" 4 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\BlendAndSwitch.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\BoostHacks.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\CelFlash.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\CustomCan.c" "001c90eea5317d10" 2 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\Definition.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\DynamicRamtune.c" "0de899a352fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\EcuHacks.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\FailSafes.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\FuelHacks.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\FuelPressure.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\Functions.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\Identifier.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\Initializer.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\InputHandler.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\Metadata.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\PortLogger.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\ProgMode.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\PullRamHooks.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\RamHoleScanner.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\RevLimiter.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\SparkHacks.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\SpeedDensity.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\SwitchChecks.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\TimingHacks.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\WideBand.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\tables\BoostHackTables.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\tables\CelFlashTables.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\tables\CustomCanTables.c" "096d223fa5317d10" 2 
+"C:\Dev\MerpMod\MerpMod\tables\FuelHackTables.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\tables\MapSwitchTables.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\tables\MiscInputTables.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\tables\ProgModeTables.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\tables\RevLimiterTables.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\tables\SpeedDensityTables.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\tables\TimingHackTables.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\tests\CelFlashTests.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\tests\CustomCanTests.c" "09bf9e7fa5317d10" 2 
+"C:\Dev\MerpMod\MerpMod\tests\DynamicRamtuneTests.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\tests\GenericTests.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\tests\ProgModeTests.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\tests\RevLimiterTests.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\tests\SpeedDensityTests.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\tests\TableHackTests.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\tests\TestUtilities.c" "0c261254f1fc6d10" 2 
+"Preprocess Assembly file" "0c261254f1fc6d10" 3 
+[OPTIONS_A2TB000N_GNU Library Generator]
+"Single Shot" "0972defb7aa17d10" 7 
+[OPTIONS_A2TB000N_GNU Linker]
+"Single Shot" "0972defb7aa17d10" 6 
+[OPTIONS_A2TB000N_Git Hash]
+"Single Shot" "0972defb7aa17d10" 0 
+[OPTIONS_A2TB000N_LibGen]
+"Single Shot" "0972defb7aa17d10" 9 
+[OPTIONS_A2TB000N_Link]
+"Single Shot" "0972defb7aa17d10" 9 
+[OPTIONS_A2TB000N_TargetSelection]
+"Single Shot" "0de1faed18ec6d10" 1 
+[OPTIONS_A2TB000N_UpdateTestRom]
+"Single Shot" "0972defb7aa17d10" 12 
+[OPTIONS_A2TB000N]
+"" 0 
+"$(CONFIGNAME) $(BUILDCONFIG) $(MMVERSION)" 1 
+"$(CONFIGNAME) $(BUILDCONFIG) $(PROJECTNAME)" 12 
+"$(CONFIGNAME) lib$(PROJECTNAME).a" 8 
+"$(FULLFILE) $(FILELEAF) $(FILEDIR) $(PROJDIR)  $(CONFIGNAME)" 10 
+"$(FULLFILE) $(FILELEAF) $(FILEDIR) $(PROJDIR) $(CONFIGNAME)" 11 
+"$(PROJDIR) $(CONFIGNAME) $(PROJECTNAME)" 9 
+"[V|VERSION|2] [B|DOSEGF|1] [S|INCDIR|^"$(TCINSTALL)\sh-elf\lib\gcc\sh-elf\4.7-GNUSH_v13.01\mrenesas\m2e^"|^"$(CONFIGDIR)^"] [B|RSARCH|1] [B|FIXUPLIBS|1] [S|ARCHIVE|libgcc.a*libgcc-Os-4-200.a*lib$(PROJECTNAME).a] [S|OUTFORM|BOTH] [S|OUTFILE|^"$(CONFIGDIR)\$(PROJECTNAME).x^"] [S|MEMDET|RAM|-1|0xFFFF0000|0xFFFFFFFF|*] [S|GROUPDET|Zero|0|0||1|0x00000000|0|0|0|Zero|All-files|<<FEND>>|<<CEND>>|<<GEND>>|INTHandler|0|0||1|0x00000100|0|0|<<CEND>>|<<GEND>>|RSTHandler|0|0||1|0x00E00000|0|0|1|_ResetHandler|<<FEND>>|<<CEND>>|<<GEND>>|DefinitionData|0|0||1|0x00F00000|0|0|0|DefinitionDataHeader|All-files|<<FEND>>|0|DefinitionData|All-files|<<FEND>>|0|DefinitionDataEnd|All-files|<<FEND>>|<<CEND>>|<<GEND>>|.text|0|0||1|0x07001000|0|0|0|.text|All-files|<<FEND>>|0|.text.*|All-files|<<FEND>>|1|etext|<<FEND>>|<<CEND>>|<<GEND>>|.init|0|0||0||0|0|0|.init|All-files|<<FEND>>|<<CEND>>|<<GEND>>|.fini|0|0||0||0|0|0|.fini|All-files|<<FEND>>|<<CEND>>|<<GEND>>|.got|0|0||0||0|0|0|.got|All-files|<<FEND>>|0|.got.plt|All-files|<<FEND>>|<<CEND>>|<<GEND>>|.rodata|0|2|_mrodata|0||0|0|0|.rodata|All-files|<<FEND>>|0|.rodata.*|All-files|<<FEND>>|1|_erodata|<<FEND>>|<<CEND>>|<<GEND>>|.eh_frame_hdr|0|0||0||0|0|0|.eh_frame_hdr|All-files|<<FEND>>|<<CEND>>|<<GEND>>|.eh_frame|0|0||0||0|0|0|.eh_frame|All-files|<<FEND>>|<<CEND>>|<<GEND>>|.jcr|0|0||0||0|0|0|.jcr|All-files|<<FEND>>|<<CEND>>|<<GEND>>|.tors|0|0||0||0|0|1|__CTOR_LIST__|<<FEND>>|1|___ctors|<<FEND>>|0|.ctors|All-files|<<FEND>>|1|___ctors_end|<<FEND>>|1|__CTOR_END__|<<FEND>>|1|__DTOR_LIST__|<<FEND>>|1|___dtors|<<FEND>>|0|.dtors|All-files|<<FEND>>|1|___dtors_end|<<FEND>>|1|__DTOR_END__|<<FEND>>|1|_mdata|<<FEND>>|1|_mrodata|<<FEND>>|<<CEND>>|<<GEND>>|Misc|0|0||1|0x0E005000|0|0|0|Misc|All-files|<<FEND>>|<<CEND>>|<<GEND>>|.data|0|2|_mdata|1|0x70000000|0|0|1|_data|<<FEND>>|0|.data|All-files|<<FEND>>|0|.data.*|All-files|<<FEND>>|1|_edata|<<FEND>>|<<CEND>>|<<GEND>>|.gcc_exc|0|0||0||0|0|0|.gcc_exc|All-files|<<FEND>>|<<CEND>>|<<GEND>>|.bss|0|0||0||0|0|1|_bss|<<FEND>>|0|.bss|All-files|<<FEND>>|0|.bss.*|All-files|<<FEND>>|0|COMMON|All-files|<<FEND>>|1|_ebss|<<FEND>>|1|_end|<<FEND>>|<<CEND>>|<<GEND>>|.stack|0|0||1|0x73FFFBF0|0|0|1|_stack|<<FEND>>|<<CEND>>|<<GEND>>|MetaData|0|0||1|0x80001000|0|0|0|MetaDataHeader|All-files|<<FEND>>|0|MetaData|All-files|<<FEND>>|0|MetaDataEnd|All-files|<<FEND>>|<<CEND>>|<<GEND>>|] [S|APPTXT|^"-e _ResetHandler
+
+
+
+ -T ^"^"$(PROJDIR)\Targets\$(CONFIGNAME)\$(CONFIGNAME).txt^"^"^"] [S|CPUTYPE|SH2E] [S|ENDIAN|BIG] [B|MRENESAS|1] [B|MIEEE|1] [S|PROJECTTYPE|CAPPPROJECT] [B|DOOPTLIB|1] [B|DOPROJBUILT|1]
+" 6 
+"[V|VERSION|2] [S|INCDIR|^"$(CONFIGDIR)^"] [I|DEBUGLV|2] [S|OBJPATH|^"$(CONFIGDIR)\$(FILELEAF).o^"] [B|LINCASS|1] [B|LINCSYM|1] [B|LINCHLS|1] [S|CPUTYPE|SH2E] [S|ENDIAN|BIG] [B|MRENESAS|1] [B|MIEEE|1] [S|PROJECTTYPE|CAPPPROJECT]
+" 5 
+"[V|VERSION|2] [S|INCDIR|^"$(PROJDIR)\include^"|^"$(PROJDIR)\Targets\$(CONFIGNAME)^"|^"$(TCINSTALL)\sh-elf\sh-elf\optlibinc^"|^"$(TCINSTALL)\sh-elf\lib\gcc\sh-elf\4.7-GNUSH_v13.01\optlibinc^"] [S|DEFINES|_TARGET_HEADER_=$(CONFIGNAME).h|_TARGET_CONFIG_=$(CONFIGNAME)Config.h] [B|WALL|1] [B|PEWARN|1] [B|WARETURN|1] [B|WBFCAST|1] [B|WCALIGN|1] [B|WCQUAL|1] [B|WCON|1] [B|WERROR|1] [B|WINLINE|1] [B|WMDEC|1] [B|WMPROTO|1] [B|WNEXTERN|1] [B|WPARITH|1] [B|WRDECL|1] [B|WSHADOW|1] [B|WSPROTO|1] [B|WSYNTH|1] [B|WTRAD|1] [B|WWSTR|1] [S|OUTPUT|ASMCODE] [S|OBJPATH|^"$(CONFIGDIR)\$(FILELEAF).s^"] [B|DEBUG|0] [S|DEBUGFT|Native] [I|DEBUGLV|2] [S|ALIGN4|ALL] [S|ASSEMBLY|^"[V|VERSION|2]] [S|INCDIR|^"^"$(CONFIGDIR)^"^"]] [I|DEBUGLV|2]] [S|OBJPATH|^"^"$(CONFIGDIR)\$(FILELEAF).o^"^"]] [S|CPUTYPE|SH2E]] [S|ENDIAN|BIG]] [B|MRENESAS|1]] [B|MIEEE|1]] [S|PROJECTTYPE|CAPPPROJECT]]^"] [B|OPTIMIZE|0] [B|LTO|0] [I|OPTLV|2] [B|NOSTDINC|1] [B|COMPTOAS|1] [S|CPUTYPE|SH2E] [S|ENDIAN|BIG] [B|MRENESAS|1] [B|MIEEE|1] [S|PROJECTTYPE|CAPPPROJECT] [B|DOOPTLIB|1]
+" 4 
+"[V|VERSION|2] [S|INCDIR|^"$(PROJDIR)\include^"|^"$(PROJDIR)\Targets\$(CONFIGNAME)^"|^"$(TCINSTALL)\sh-elf\sh-elf\optlibinc^"|^"$(TCINSTALL)\sh-elf\lib\gcc\sh-elf\4.7-GNUSH_v13.01\optlibinc^"] [S|DEFINES|_TARGET_HEADER_=$(CONFIGNAME).h|_TARGET_CONFIG_=$(CONFIGNAME)Config.h] [B|WALL|1] [B|PEWARN|1] [B|WARETURN|1] [B|WBFCAST|1] [B|WCALIGN|1] [B|WCQUAL|1] [B|WCON|1] [B|WERROR|1] [B|WINLINE|1] [B|WMDEC|1] [B|WMPROTO|1] [B|WNEXTERN|1] [B|WPARITH|1] [B|WRDECL|1] [B|WSHADOW|1] [B|WSPROTO|1] [B|WSYNTH|1] [B|WTRAD|1] [B|WWSTR|1] [S|OUTPUT|ASMCODE] [S|OBJPATH|^"$(CONFIGDIR)\$(FILELEAF).s^"] [B|DEBUG|1] [S|DEBUGFT|Native] [I|DEBUGLV|2] [S|ALIGN4|ALL] [S|ASSEMBLY|^"[V|VERSION|2]] [S|INCDIR|^"^"$(CONFIGDIR)^"^"]] [I|DEBUGLV|2]] [S|OBJPATH|^"^"$(CONFIGDIR)\$(FILELEAF).o^"^"]] [S|CPUTYPE|SH2E]] [S|ENDIAN|BIG]] [B|MRENESAS|1]] [B|MIEEE|1]] [S|PROJECTTYPE|CAPPPROJECT]]^"] [B|OPTIMIZE|0] [B|LTO|0] [I|OPTLV|2] [B|NOSTDINC|1] [B|COMPTOAS|1] [S|APPTXT|^"-Wa,-gdwarf2^"] [S|CPUTYPE|SH2E] [S|ENDIAN|BIG] [B|MRENESAS|1] [B|MIEEE|1] [S|PROJECTTYPE|CAPPPROJECT] [B|DOOPTLIB|1]
+" 3 
+"[V|VERSION|2] [S|INCDIR|^"$(PROJDIR)\include^"|^"$(PROJDIR)\Targets\$(CONFIGNAME)^"|^"$(TCINSTALL)\sh-elf\sh-elf\optlibinc^"|^"$(TCINSTALL)\sh-elf\lib\gcc\sh-elf\4.7-GNUSH_v13.01\optlibinc^"] [S|DEFINES|_TARGET_HEADER_=$(CONFIGNAME).h|_TARGET_CONFIG_=$(CONFIGNAME)Config.h] [B|WALL|1] [B|PEWARN|1] [B|WARETURN|1] [B|WBFCAST|1] [B|WCALIGN|1] [B|WCQUAL|1] [B|WCON|1] [B|WERROR|1] [B|WINLINE|1] [B|WMDEC|1] [B|WMPROTO|1] [B|WNEXTERN|1] [B|WPARITH|1] [B|WRDECL|1] [B|WSHADOW|1] [B|WSPROTO|1] [B|WSYNTH|1] [B|WTRAD|1] [B|WWSTR|1] [S|OUTPUT|ASMCODE] [S|OBJPATH|^"$(CONFIGDIR)\$(FILELEAF).s^"] [B|DEBUG|1] [S|DEBUGFT|Native] [I|DEBUGLV|2] [S|ALIGN4|ALL] [S|ASSEMBLY|^"[V|VERSION|2]] [S|INCDIR|^"^"$(CONFIGDIR)^"^"]] [I|DEBUGLV|2]] [S|OBJPATH|^"^"$(CONFIGDIR)\$(FILELEAF).o^"^"]] [S|CPUTYPE|SH2E]] [S|ENDIAN|BIG]] [B|MRENESAS|1]] [B|MIEEE|1]] [S|PROJECTTYPE|CAPPPROJECT]]^"] [B|OPTIMIZE|0] [B|LTO|0] [I|OPTLV|2] [B|NOSTDINC|1] [B|COMPTOAS|1] [S|CPUTYPE|SH2E] [S|ENDIAN|BIG] [B|MRENESAS|1] [B|MIEEE|1] [S|PROJECTTYPE|CAPPPROJECT] [B|DOOPTLIB|1]
+" 2 
+"[V|VERSION|2] [S|MODE|BUILD/CHANGED] [B|MATH|1] [B|DOPROJBUILT|1] [B|DOOPTLIB|1] [S|OUTPUTPATH|^"$(CONFIGDIR)\lib$(PROJECTNAME).a^"] [B|OPTIMIZE|1] [I|OPTTYPE|1] [S|CPUTYPE|SH2E] [S|ENDIAN|BIG] [B|MRENESAS|1] [B|MIEEE|1]
+" 7 
+[DEPENDENCIES_A2TB000N_Assemble]
+[DEPENDENCIES_A2TB000N_Compile]
+[DEPENDENCIES_A2TB000N_CreateEnv]
+[DEPENDENCIES_A2TB000N_Git Hash]
+[DEPENDENCIES_A2TB000N_LibGen]
+[DEPENDENCIES_A2TB000N_Link]
+[DEPENDENCIES_A2TB000N_TargetSelection]
+[DEPENDENCIES_A2TB000N_UpdateTestRom]
+[OUTPUT_FILES_A2TB000N_Assemble]
+"Assembly source file" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\asm\DynamicRamtunePatch.s" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\asm\ResetHandler.s" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+[OUTPUT_FILES_A2TB000N_Compile]
+"C source file" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\BlendAndSwitch.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\BoostHacks.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\CelFlash.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\CustomCan.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\Definition.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\DynamicRamtune.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).s" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\EcuHacks.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\FailSafes.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\FuelHacks.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\FuelPressure.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\Functions.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\Identifier.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\Initializer.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\InputHandler.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\Metadata.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\PortLogger.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\ProgMode.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\PullRamHooks.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\RamHoleScanner.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\RevLimiter.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\SparkHacks.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\SpeedDensity.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\SwitchChecks.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\TimingHacks.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\WideBand.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\tables\BoostHackTables.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\tables\CelFlashTables.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\tables\CustomCanTables.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\tables\FuelHackTables.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\tables\MapSwitchTables.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\tables\MiscInputTables.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\tables\ProgModeTables.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\tables\RevLimiterTables.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\tables\SpeedDensityTables.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\tables\TimingHackTables.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\tests\CelFlashTests.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\tests\CustomCanTests.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\tests\DynamicRamtuneTests.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\tests\GenericTests.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\tests\ProgModeTests.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\tests\RevLimiterTests.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\tests\SpeedDensityTests.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\tests\TableHackTests.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\tests\TestUtilities.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+[OUTPUT_FILES_A2TB000N_CreateEnv]
+[OUTPUT_FILES_A2TB000N_Git Hash]
+[OUTPUT_FILES_A2TB000N_LibGen]
+"Single Shot" "$(PROJDIR)\build\$(CONFIGNAME)\work\lib$(PROJECTNAME).a" "UnknownCustom" 0 
+[OUTPUT_FILES_A2TB000N_Link]
+"Single Shot" "$(PROJDIR)\$(CONFIGNAME)" "UnknownCustom" 0 
+"Single Shot" "$(PROJDIR)\build\$(CONFIGNAME)\$(PROJECTNAME).mot" "UnknownCustom" 0 
+"Single Shot" "$(PROJDIR)\build\$(CONFIGNAME)\$(PROJECTNAME).x" "UnknownCustom" 0 
+[OUTPUT_FILES_A2TB000N_TargetSelection]
+[OUTPUT_FILES_A2TB000N_UpdateTestRom]
+[EXCLUDED_FILES_A2TB000N]
+[LINKAGE_ORDER_A2TB000N]
+[GENERAL_DATA_CONFIGURATION_A2TB000N]
 [OPTIONS_A2UI001L_Assemble]
 "Assembly source file" "0e3443d895fc6d10" 11 
 "C:\Dev\MerpMod\MerpMod\asm\DynamicRamtunePatch.s" "0e3443d895fc6d10" 11 
@@ -886,6 +1104,9 @@
 [EXCLUDED_FILES_AZ1G202G]
 [LINKAGE_ORDER_AZ1G202G]
 [GENERAL_DATA_CONFIGURATION_AZ1G202G]
+[GENERAL_DATA_CONFIGURATION_SESSION_A2TB000N_DefaultSession]
+[SESSION_DATA_CONFIGURATION_SESSION_A2TB000N_DefaultSession]
+"MEMORY_MAPPING_OPTIONS" "" 
 [GENERAL_DATA_CONFIGURATION_SESSION_A2UI001L_DefaultSession]
 [SESSION_DATA_CONFIGURATION_SESSION_A2UI001L_DefaultSession]
 "MEMORY_MAPPING_OPTIONS" "" 

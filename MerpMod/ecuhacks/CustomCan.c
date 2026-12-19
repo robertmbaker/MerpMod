@@ -15,6 +15,179 @@
 
 #include "EcuHacks.h"
 #if CAN_HACKS
+#if RLIVETUNER_DYNAMIC_PUSH
+#include "DynamicPush.h"
+
+/* SH7058 HCAN0 mailbox layout, hardware manual sections 16.3 and 16.5. */
+#define PUSH_MB_ADDR(n) (0xFFFFD100UL + 0x20UL * (n))
+#define PUSH_RX_BIT (1u << (PUSH_RX_MB - 16))
+#define PUSH_TX_BIT (1u << (PUSH_TX_MB - 16))
+#define PUSH_RXPR (*(volatile unsigned short *)0xFFFFD040UL)
+#define PUSH_TXPR (*(volatile unsigned short *)0xFFFFD020UL)
+#define PUSH_RFPR (*(volatile unsigned short *)0xFFFFD048UL)
+#define PUSH_MBIMR (*(volatile unsigned short *)0xFFFFD050UL)
+
+static short readPushSignal(unsigned char id) ROMCODE __attribute__((optimize("Os","no-jump-tables")));
+static short readPushSignal(unsigned char id)
+{
+    /* Literal, typed sources only. Keep IDs and scales in sync with rt-core. */
+    switch (id) {
+    case 0: return 0;
+    case 1: return push_quantize(*pEngineSpeed, 1.0f);
+    case 2: return push_quantize(*pManifoldRelativePressure, 10.0f);
+    case 3: return push_quantize(*pThrottlePlate, 100.0f);
+    case 4: return push_quantize(*pCoolantTemp, 100.0f);
+    case 5: return push_quantize(pRamVariables.WideBandLambda, 1000.0f);
+    case 6: return *pCurrentGear;
+    case 7: return push_quantize(pRamVariables.rEthanolCAN, 100.0f);
+    case 8: return push_quantize(pRamVariables.FuelPressureDifferential, 10.0f);
+    default: return PUSH_INVALID;
+    }
+}
+
+#define PUSH2_CODE __attribute__((section("PushV2Code"),aligned(4),optimize("Os","no-jump-tables")))
+/* Legacy reads stay byte-for-byte in their original section. Additional IDs
+ * use only this ROM-resident, typed catalog; callers cannot supply addresses. */
+#include "DynamicPushV2Read.h"
+#define PUSH2_CHECK(id, expression, type, scale) \
+    typedef char push2_type_##id[__builtin_types_compatible_p( \
+        __typeof__(expression), PUSH2_CTYPE_##type) ? 1 : -1];
+PUSH_V2_ADDITIONS(PUSH2_CHECK)
+#undef PUSH2_CHECK
+#define PUSH2_ENTRY(id, expression, type, scale) \
+    { &(expression), scale, PUSH2_KIND_##type },
+static const Push2Source push2Sources[] __attribute__((section("PushV2Data"))) = {
+    PUSH_V2_ADDITIONS(PUSH2_ENTRY)
+};
+#undef PUSH2_ENTRY
+typedef char push2_count_check[sizeof(push2Sources) == 8 * (PUSH_V2_ID_COUNT - 8) ? 1 : -1];
+
+static short readPushV2Signal(unsigned char id) PUSH2_CODE;
+static short readPushV2Signal(unsigned char id)
+{
+    if (id <= 8) return readPushSignal(id);
+    if (id > PUSH_V2_ID_COUNT) return PUSH_INVALID;
+    return push2_read(&push2Sources[id - 9]);
+}
+
+/* Only existing unused members and explicitly reclaimed padding are used.
+ * The A2TB000N linked verifier compares the surrounding offsets and registry. */
+#define PUSH2_OFF(member) __builtin_offsetof(RamVariables, member)
+static const unsigned short push2Offsets[16] __attribute__((section("PushV2Data"))) = {
+    PUSH2_OFF(blank0), PUSH2_OFF(blank1), PUSH2_OFF(blank2), PUSH2_OFF(randomTimer),
+    PUSH2_OFF(ecuHacksMainCtr), PUSH2_OFF(swblank), PUSH2_OFF(SDempty), PUSH2_OFF(sdempty1),
+    PUSH2_OFF(celunused), PUSH2_OFF(pushV2ProgPadding[0]), PUSH2_OFF(pushV2ProgPadding[1]),
+    PUSH2_OFF(pushV2ProgPadding[2]), PUSH2_OFF(bhempty), PUSH2_OFF(bhempty1),
+    PUSH2_OFF(bhempty2), PUSH2_OFF(pushV2RevPadding)
+};
+#undef PUSH2_OFF
+#define PUSH2_WAIT_TX 0xffu /* Outside the sample scheduler's phase range. */
+
+static int pushV2Tick(const unsigned char *request, unsigned short *selection,
+                      unsigned short *ticks, volatile unsigned char *out) PUSH2_CODE;
+static int pushV2Tick(const unsigned char *request, unsigned short *selection,
+                      unsigned short *ticks, volatile unsigned char *out)
+{
+    PushV2 *state = &pRamVariables.pushV2.v;
+    unsigned short *stage = &pRamVariables.pushV2Stage;
+    unsigned char *bytes = (unsigned char *)&pRamVariables;
+    if (*selection) { /* Existing v1 lease always wins over partial staging. */
+        *stage = 0;
+        return 0;
+    }
+    if (*stage) --*stage;
+    /* Validate COMMIT even with a queued idle beacon. Keep the reconnect
+     * barrier in MB30 and hold sequence/phase until it drains. */
+    if (request && request[0] >= 0xd6 && request[0] <= 0xda &&
+        (request[0] != 0xd9 || state->phase != PUSH2_WAIT_TX)) {
+        int was_active = state->mode == PUSH2_ACTIVE;
+        unsigned short lease = was_active ? *ticks : 0;
+        if (push2_command(state, stage, &lease, request, bytes, push2Offsets, PUSH_V2_ID_COUNT) &&
+            (was_active || state->mode == PUSH2_ACTIVE)) {
+            *ticks = lease;
+            if (!was_active) state->phase = PUSH2_WAIT_TX;
+        }
+    }
+    if (state->mode == PUSH2_ACTIVE) {
+        if (state->phase == PUSH2_WAIT_TX) {
+            if (PUSH_TXPR & PUSH_TX_BIT) {
+                /* RELEASE still works; RENEW cannot extend this wait. */
+                if (!--*ticks) state->mode = 0;
+                return 1;
+            }
+            state->phase = 0;
+        }
+        if (push2_step(state, ticks, !(PUSH_TXPR & PUSH_TX_BIT), out, readPushV2Signal, bytes, push2Offsets))
+            PUSH_TXPR = PUSH_TX_BIT;
+        if (!*ticks) state->mode = 0;
+        return 1;
+    }
+    if (*ticks == 125 && !(PUSH_TXPR & PUSH_TX_BIT)) {
+        volatile unsigned short *words = (volatile unsigned short *)out;
+        words[0] = 0xD352;
+        words[1] = 0x4C82;
+        words[2] = (unsigned short)(PUSH_V2_CATALOG_KEY >> 16);
+        words[3] = (unsigned short)PUSH_V2_CATALOG_KEY;
+        PUSH_TXPR = PUSH_TX_BIT;
+    }
+    return 0;
+}
+
+static void dynamicPushTick(void) ROMCODE __attribute__((optimize("Os")));
+static void dynamicPushTick(void)
+{
+    volatile unsigned short *rx = (volatile unsigned short *)PUSH_MB_ADDR(PUSH_RX_MB);
+    volatile unsigned short *tx = (volatile unsigned short *)PUSH_MB_ADDR(PUSH_TX_MB);
+    volatile unsigned char *in = (volatile unsigned char *)(PUSH_MB_ADDR(PUSH_RX_MB) + 8);
+    volatile unsigned char *out = (volatile unsigned char *)(PUSH_MB_ADDR(PUSH_TX_MB) + 8);
+    /* Reuse the reserved slots' timer words so existing RAM offsets do not move. */
+    unsigned short *selection = &pRamVariables.ccmSendTimers[PUSH_RX_SLOT];
+    unsigned short *ticks = &pRamVariables.ccmSendTimers[PUSH_TX_SLOT];
+    unsigned char i, request[8], has_request = 0;
+    /* RAM may persist across resets. Never send via a repurposed mailbox. */
+    if ((rx[0] & 0x7FF4) != (PUSH_REQUEST_ID << 4) || (rx[2] & 0x0700) != 0x0200 ||
+        tx[0] != (PUSH_DATA_ID << 4) || (tx[2] & 0x070F) != 8) {
+        pRamVariables.initFunctionRun = 0;
+        return;
+    }
+    if (PUSH_RXPR & PUSH_RX_BIT) {
+        /* NMC=0 keeps the unread message stable until RXPR is cleared. */
+        if ((rx[0] & 0x7FFC) == (PUSH_REQUEST_ID << 4) && (rx[2] & 0x0F) == 8) {
+            for (i = 0; i < 8; ++i) request[i] = in[i];
+            has_request = 1;
+        }
+        PUSH_RXPR = PUSH_RX_BIT;
+    }
+    PUSH_RFPR = PUSH_RX_BIT; /* Receive mode also matches RTR; never process it. */
+    if (pushV2Tick(has_request ? request : 0, selection, ticks, out)) return;
+    if (has_request) push_select(request, selection, ticks);
+    if (*selection) {
+        if (*ticks == 0) {
+            *selection = 0; /* lease expired */
+        } else {
+            if (*ticks % PUSH_PERIOD == 0 && !(PUSH_TXPR & PUSH_TX_BIT)) {
+                push_sample(out, *selection, readPushSignal((*selection >> 4) & 0x0F),
+                            readPushSignal(*selection & 0x0F));
+                PUSH_TXPR = PUSH_TX_BIT;
+            }
+            --*ticks;
+        }
+    } else if (*ticks == 0) {
+        if (!(PUSH_TXPR & PUSH_TX_BIT)) {
+            /* D0 / RLT / version 1 / allowlist mask / slots / period ms. */
+            volatile unsigned short *words = (volatile unsigned short *)out;
+            words[0] = 0xD052;
+            words[1] = 0x4C54;
+            words[2] = 0x01FF;
+            words[3] = (2u << 8) | PUSH_PERIOD;
+            PUSH_TXPR = PUSH_TX_BIT;
+        }
+        *ticks = PUSH_BEACON_PERIOD - 1;
+    } else {
+        --*ticks;
+    }
+}
+#endif
 
 void setupMailBoxStruct(CanMessageSetupStruct* cs)
 {
@@ -189,6 +362,9 @@ void updateCanRaw(unsigned long addr, unsigned char type, unsigned char ccm, uns
 	}
 }
 
+#if RLIVETUNER_DYNAMIC_PUSH
+void sendCanMessage(unsigned char ccm) __attribute__((optimize("Os")));
+#endif
 void sendCanMessage(unsigned char ccm)
 {
 	unsigned short* ptr;
@@ -208,6 +384,10 @@ void sendCanMessage(unsigned char ccm)
 			tmp = (unsigned short)ccmGroup[ccm].mailBox;
 			ptr = (unsigned short*)(0xFFFFD000 + 0x800*(ccmGroup[ccm].bus&0x01) + 0x22);	//This is 	TXPR0	
 			}
+#if RLIVETUNER_DYNAMIC_PUSH
+        /* Same request bit as the legacy switch, with no duplicate dispatch table. */
+        if (tmp < 16) ((volatile unsigned short *)ptr)[0] = returnShifter(tmp);
+#else
 		switch(tmp)
 		{
 			case  0: ptr[0] = 0x001; break;
@@ -228,6 +408,7 @@ void sendCanMessage(unsigned char ccm)
 			case 15: ptr[0] = 0x8000; break;
 			default: break;
 		}
+#endif
 	}
 }
 
@@ -357,11 +538,34 @@ void canCallbackAEMwideband(unsigned char* data)
 ////////////////////
 // *** Setup Function to load Mailbox settings to CPU Can Mailboxes
 //////////////////// 
+#if RLIVETUNER_DYNAMIC_PUSH
+/* Fit in the existing ROM hole without moving the reserved service pockets. */
+void CanSetup() __attribute__((optimize("Os")));
+void CustomCanService() __attribute__((optimize("Os")));
+#endif
 void CanSetup()
 {
 	unsigned char i = 0;
 	CanMessageSetupStruct *ccmGroup = (CanMessageSetupStruct *)(&ccm00);	
-	while(i< ccmCount)
+#if RLIVETUNER_DYNAMIC_PUSH
+    /* No local acceptance mask: match the selector's exact standard ID. */
+    volatile unsigned short *rx = (volatile unsigned short *)PUSH_MB_ADDR(PUSH_RX_MB);
+    PUSH_MBIMR |= PUSH_RX_BIT | PUSH_TX_BIT; /* Dedicated polled mailboxes. */
+    rx[8] = 0; /* LAFM at mailbox byte offsets 0x10 and 0x12 */
+    rx[9] = 0;
+    PUSH_RXPR = PUSH_RX_BIT;
+    pRamVariables.ccmSendTimers[PUSH_RX_SLOT] = 0;
+    pRamVariables.ccmSendTimers[PUSH_TX_SLOT] = 0;
+    pRamVariables.pushV2.alignment = 0;
+    pRamVariables.pushV2Stage = 0;
+    setupMailBoxStruct(&ccm10);
+    setupMailBoxStruct(&ccm11);
+#endif
+	while(i< ccmCount
+#if RLIVETUNER_DYNAMIC_PUSH
+          && i < PUSH_RX_SLOT
+#endif
+    )
 	{
 		if(ccmGroup[i].mcs < 7)
 		{
@@ -405,7 +609,11 @@ void CustomCanService()
 	
 	//Send all Possible Messages
 	i=0;
-	while(i<ccmCount)
+	while(i<ccmCount
+#if RLIVETUNER_DYNAMIC_PUSH
+          && i < PUSH_RX_SLOT
+#endif
+    )
 	{
 		if((ccmGroup[i].mcs == mcsTrans) && (ccmGroup[i].rate>0)) //Send if MCS is set to 0, and has a periodic rate greater than 0
 		{
@@ -421,5 +629,8 @@ void CustomCanService()
 		}
 		i++;
 	}
+#if RLIVETUNER_DYNAMIC_PUSH
+    dynamicPushTick();
+#endif
 }
 #endif

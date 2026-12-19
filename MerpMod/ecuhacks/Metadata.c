@@ -13,6 +13,8 @@
 */
 
 #include "EcuHacks.h"
+#include "SsmB7Write.h"
+#include "SsmA8Read.h"
 
 const long HERPDERP __attribute__ ((section ("TestSection1"),aligned(4))) =	0x12345678;
 
@@ -198,6 +200,35 @@ modinfo	:	ModInfo OpDelim
 		endaddress: hPull3DFloatRamInjectEnd + 3,
 		name: STRI(Pull3DFloat Dynamic RAM Tuning - Pull3D)
 	};
+#if SSM_B7_WRITE
+    // Guarded direct dispatch replacement; never patch the old B7 stub body.
+    const MetaReplace SvcWriteB7DispatchPatch METADATA =
+    {
+        op: OpReplace4Bytes,
+        address: SSM_B7_DISPATCH_PTR,
+        oldval: SSM_B7_ORIGINAL_HANDLER,
+        newval: (int)RamtuneWriteSvc,
+        name: STRI(Dynamic RAM Tuning - B7 direct dispatch)
+    };
+    // Explicit metadata is required: otherwise SharpTune may skip this section.
+    const MetaPatch SvcWriteB7BodyPatch METADATA =
+    {
+        op: OpNewPatch,
+        startaddress: (int)RamtuneWriteSvc,
+        endaddress: (int)RamtuneWriteSvcEnd - 1,
+        name: STRI(Dynamic RAM Tuning - B7 writer body)
+    };
+#endif
+	// Optional enhanced SSM A8 reader. Its source is not included; see SsmA8Read.h.
+#if A8_ENHANCED
+	const MetaPatch SvcReadA8EnhancedStart METADATA =
+	{
+		op: OpPatch,
+		startaddress: SSM_A8_ROM_START,
+		endaddress: SSM_A8_ROM_LIMIT - 1,
+		name: STRI(Dynamic RAM Tuning - A8 enhanced reader)
+	};
+#endif
 #endif
 
 #if REVLIM_HACKS
@@ -266,6 +297,14 @@ modinfo	:	ModInfo OpDelim
 //CEL HACKS			//
 //					//
 //////////////////////
+	// DISABLED 2026-11-12 (bench-confirmed comms killer on the 250724 base):
+	// the 4-byte slot at hCelSignal (0x97BF0) is a CONSTANT POOL entry consumed by
+	// the SSM scan code (pool neighbors 0xFFFF3394 / 0xFFFF3318 are SSM scratch RAM).
+	// oldval 0xFFFFA27A still matches on this base, so the guard passes, but retargeting
+	// it to pRamVariables.CelSignal (0xFFFFB090) breaks the SSM task -> no SSM-CAN comms.
+	// To re-enable: re-derive hCelSignal against THIS base (find the pool slot inside the
+	// CEL lamp output path, e.g. near sCelTrigger 0x97AE8) before trusting it.
+#if 0
 	const MetaReplace CelTriggerHookPatch METADATA =
 		{
 			op: OpReplace4Bytes,
@@ -274,6 +313,7 @@ modinfo	:	ModInfo OpDelim
 			newval: (int)&(pRamVariables.CelSignal),
 			name: STRI(CEL Signal Hook)
 		};
+#endif
 #endif
 
 
@@ -671,7 +711,7 @@ const MetaReplace POLFHook METADATA =
 	{
 		op: OpReplace4Bytes,
 		address: hInjectorScaling,
-		oldval: dInjectorScaling,
+		oldval: (long)dInjectorScaling,
 		newval: (int)&(pRamVariables.InjectorScaling),
 		name: STRI(Injector Scalar Hook)
 	};
@@ -780,6 +820,14 @@ const MetaPatch RomHoleCodePatch METADATA =
 	endaddress: (int)( &RomHoleEndMarker ),
 	name: STRI(Rom Hole Code Patch)
 };
+
+#if RLIVETUNER_DYNAMIC_PUSH
+extern unsigned char PushV2Start[], PushV2End[];
+const MetaPatch PushV2Body METADATA = {
+    op: OpNewPatch, startaddress: (int)PushV2Start, endaddress: (int)PushV2End - 1,
+    name: STRI(RLiveTuner Push v2 body)
+};
+#endif
 
 const long endoffile[2] METADATA = {0x00090009,0x00090009};
 

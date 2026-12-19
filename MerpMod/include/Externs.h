@@ -358,9 +358,17 @@ extern float LCMinimumThrottle;
 extern ThreeDTable SDDeltaMapTable;
 #endif
 
+#if SD_HACKS
+extern ThreeDTable SdIatCompTable;
+extern ThreeDTable SdEctCompTable;
+extern unsigned char SdCompEnable;
+extern float MafFromSpeedDensityUncompensated;
+#endif
+
 extern float CelsiusToKelvin;
 extern float Displacement;
 extern float SpeedDensityConstant;
+extern float SpeedDensityConstantRef;
 extern unsigned char DefaultMafMode;
 
 extern unsigned char DefaultTimingLookupMAPLoad;

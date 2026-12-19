@@ -175,8 +175,11 @@ _Pull3DFloatDynExit:
     rts
     mov.l   @(r0, r6), r5
 
+! B7 writer configuration/code is included after the generated C constants.
+
 ! need to compile `DynamicRuntime.c` manually and include here to get
 ! the correct symbols for the RAM Table headers, which are dynamically
 ! allocated to the end of `pRamVariables`. I can't think of a better way
 ! to handle this...
 .include "DynamicRamtune.s"
+.include "SsmB7Write.inc"

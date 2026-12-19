@@ -1,0 +1,61 @@
+id	source	wire_scale	name	unit	gain	bias	builtin	builtin_unit	builtin_gain	builtin_bias	address	dtype	builtin_address	builtin_dtype
+1	*pEngineSpeed	1	Engine Speed	rpm	1	0	RPM	rpm	1	0	00000E	U16	00000E	U16
+2	*pManifoldRelativePressure	10	Manifold Relative Pressure (4-byte)*	psi relative	0.01933677	0	MapRel_Avg	psi	0.0193	0	FF6A78	F32	FF6A78	F32
+3	*pThrottlePlate	100	Throttle Plate Opening Angle (4-byte)*	%	1.1904761904761905	0	TPS_E	deg	1	0	FF6B14	F32	FF6B14	F32
+4	*pCoolantTemp	100	Coolant Temperature	F	1.8	32	CLT	°C	1	0	000008	U8	000008	U8
+5	pRamVariables.WideBandLambda	1000	Merpmod Wideband	rawdata	1	0					FFB000	F32		
+6	*pCurrentGear	1	Gear (Calculated)*	position	1	0					FF701D	U8		
+7	pRamVariables.rEthanolCAN	100	Merpmod Trigger Raw Ethanol Value	rawdata	1	0					FFAFE7	U8		
+8	pRamVariables.FuelPressureDifferential	10	Merpmod Fuel Pressure Delta	rawdata	1	0					FFB008	F32		
+9	*pIam4	10000	IAM (4-byte)*	multiplier	1	0					FF2F54	F32		
+10	*pEngineLoad	1000	Engine Load (4-Byte)*	g/rev	1	0					FF6C40	F32		
+11	(*(const volatile float*)0xFFFF63F4UL)	100	Turbo Dynamics Integral (4-byte)*	absolute %	1	0					FF63F4	F32		
+12	(*(const volatile float*)0xFFFF63E8UL)	10	Boost Error*	psi	0.01933677	0					FF63E8	F32		
+13	(*(const volatile float*)0xFFFF63ECUL)	10	Target Boost (4-byte)*	psi relative sea level	0.01933677	-14.695945200000001					FF63EC	F32		
+14	(*(const volatile float*)0xFFFF63F0UL)	100	Turbo Dynamics Proportional (4-byte)*	absolute %	1	0					FF63F0	F32		
+15	*pFbkc4	100	Feedback Knock Correction (4-byte)*	degrees	1	0					FF8014	F32		
+16	(*(const volatile float*)0xFFFF8078UL)	100	Knock Correction Advance (IAM only)*	degrees	1	0					FF8078	F32		
+17	(*(const volatile float*)0xFFFF8098UL)	100	Fine Learning Knock Correction (4-byte)*	degrees	1	0					FF8098	F32		
+18	(*(const volatile float*)0xFFFF8010UL)	100	Knock Correction Advance (4-byte)*	degrees	1	0					FF8010	F32		
+19	*pInjectorLatency	1	Fuel Injector #1 Latency (4-byte)*	ms	0.001	0					FF7D24	F32		
+20	*pManifoldAbsolutePressure	10	Manifold Absolute Pressure (4-byte)*	psi absolute	0.01933677	0					FF6A74	F32		
+21	(*(const volatile float*)0xFFFF7E60UL)	100	Ignition Base Timing*	degrees	1	0					FF7E60	F32		
+22	(*(const volatile float*)0xFFFF6B24UL)	100	Tip-in Throttle*	%	1	0					FF6B24	F32		
+23	(*(const volatile float*)0xFFFF7BECUL)	1000	Tip-in Enrichment (Last Calculated)*	raw ecu value	1	0					FF7BEC	F32		
+24	*pReqTorque	10	Requested Torque*	raw ecu value	1	0					FF8320	F32		
+25	(*(const volatile float*)0xFFFF8308UL)	100	Target Throttle Plate Position*	%	1.1904761904761905	0					FF8308	F32		
+26	*pInjectorPulseWidth	1	Fuel Injector #1 Pulse Width (4-byte)*	ms	0.001	0					FF7D10	F32		
+27	(*(const volatile float*)0xFFFF6410UL)	100	Primary Wastegate Duty Maximum* (4-byte)*	%	1	0					FF6410	F32		
+28	(*(const volatile float*)0xFFFF764CUL)	10000	A/F Correction #1 (4-byte)*	%	100	-100					FF764C	F32		
+29	(*(const volatile unsigned short*)0xFFFF703CUL)	1	A/F Learning #1 (2-byte)**	%	0.048828120000000003	-50					FF703C	U16		
+30	(*(const volatile float*)0xFFFF6D78UL)	10000	A/F Sensor #1 (4-byte)*	estimated AFR	14.699999999999999	0					FF6D78	F32		
+31	(*(const volatile unsigned char*)0xFFFF7FECUL)	1	Knock Sum*	count	1	0					FF7FEC	U8		
+32	(*(const volatile float*)0xFFFF8070UL)	100	Knock Correction Advance Max Primary*	degrees	1	0					FF8070	F32		
+33	(*(const volatile float*)0xFFFF6434UL)	10	Target Boost Relative (4-byte)*	psi relative	0.01933677	0					FF6434	F32		
+34	(*(const volatile float*)0xFFFF765CUL)	10000	Closed Loop Fueling Target (4-byte)*	estimated AFR	14.699999999999999	0					FF765C	F32		
+35	pRamVariables.VolumetricEfficiency	10000	MerpMod SD Volumetric Efficiency	VE	1	0					FFB030	F32		
+36	pRamVariables.AtmosphericCompensation	10000	MerpMod SD Atmospheric Compensation	multiplier	1	0					FFB03C	F32		
+37	pRamVariables.SDMafBlendRatio	10000	MerpMod SD Blending Ratio	ratio	1	0					FFB044	F32		
+38	pRamVariables.SDMafFromBlend	50	MerpMod SD Airflow Blending	g/s	1	0					FFB048	F32		
+39	pRamVariables.MafFromSensor	50	MerpMod SD Airflow Maf Sensor	g/s	1	0					FFB038	F32		
+40	pRamVariables.SdIatComp	10000	MerpMod SD Intake Air Temp Compensation	rawdata	1	0					FFB04C	F32		
+41	pRamVariables.SdEctComp	10000	MerpMod SD Engine Coolant Temp Compensation	rawdata	1	0					FFB050	F32		
+42	pRamVariables.TGVLeftVolts	1000	MerpMod TGV Volts Left	rawdata	1	0					FFAFF8	F32		
+43	pRamVariables.TGVRightVolts	1000	MerpMod TGV Volts Right	rawdata	1	0					FFAFFC	F32		
+44	pRamVariables.FuelPressure	100	Merpmod Fuel Pressure	rawdata	1	0					FFB004	F32		
+45	pRamVariables.RearO2Volts	1000	Merpmod Rear O2 Voltage	rawdata	1	0					FFB00C	F32		
+46	pRamVariables.InjectorDutyCycle	100	Merpmod Injector Duty Cycle	rawdata	1	0					FFB024	F32		
+47	pRamVariables.PolfTarget	10000	MerpMod Primary Open Loop Fueling Target	rawdata	1	0					FFB0E0	F32		
+48	pRamVariables.PolfOutput	10000	MerpMod Primary Open Loop Fueling Output	rawdata	1	0					FFB0E4	F32		
+49	pRamVariables.BaseTiming	100	MerpMod Base Timing	rawdata	1	0					FFB0B0	F32		
+50	pRamVariables.FinalTiming	100	MerpMod Final Timing	rawdata	1	0					FFB0B4	F32		
+51	pRamVariables.TimingOutput	100	MerpMod Timing Output	rawdata	1	0					FFB0B8	F32		
+52	pRamVariables.PGWGInitialComp	10000	MerpMod PGWG Initial Compensation	rawdata	1	0					FFB100	F32		
+53	pRamVariables.PGWGMaxComp	10000	MerpMod PGWG Max Compensation	rawdata	1	0					FFB104	F32		
+54	pRamVariables.PGTBComp	10000	MerpMod PGTB Compensation	rawdata	1	0					FFB108	F32		
+55	pRamVariables.WGDCMaxTarget	100	MerpMod Max WGDC Per Gear Target	rawdata	1	0					FFB114	F32		
+56	pRamVariables.WGDCMaxOutput	100	MerpMod Max WGDC Per Gear Output	rawdata	1	0					FFB118	F32		
+57	pRamVariables.WGDCInitialTarget	100	MerpMod Initial WGDC Per Gear Target	rawdata	1	0					FFB10C	F32		
+58	pRamVariables.WGDCInitialOutput	100	MerpMod Initial WGDC Per Gear Output	rawdata	1	0					FFB110	F32		
+59	pRamVariables.TargetBoostTarget	10	MerpMod Target Boost Target	rawdata	1	0					FFB0F8	F32		
+60	pRamVariables.TargetBoostOutput	10	MerpMod Target Boost Output	rawdata	1	0					FFB0FC	F32		

@@ -38,10 +38,49 @@
 */
 
 #include "EcuHacks.h"
+#include "SsmB7Write.h"
+#include "SsmA8Read.h"
 
 #if DYN_RAMTUNING
 
 unsigned long *pROMtoRAMArrayOffs ROMCODE_DATA = &(pRamVariables.ROMtoRAMArrayOffset);
 unsigned long *pMaxRAMTables ROMCODE_DATA = &(pRamVariables.MaxDynRAMTables);
 
+#endif
+/* Basic file-scope asm is included before SsmB7Write.inc. Values are selected
+ * by the target C header and validated by SsmB7Write.h; disabled targets emit
+ * only MP_B7_ENABLED=0, so the shared assembly contributes no code. */
+__asm__(".equ MP_B7_ENABLED, " STRI(SSM_B7_WRITE) "\n");
+#if SSM_B7_WRITE
+__asm__(".equ MP_B7_ROM_START, " STRI(SSM_B7_ROM_START) "\n");
+__asm__(".equ MP_B7_ROM_LIMIT, " STRI(SSM_B7_ROM_LIMIT) "\n");
+__asm__(".equ MP_B7_DISPATCH_PTR, " STRI(SSM_B7_DISPATCH_PTR) "\n");
+__asm__(".equ MP_B7_ORIGINAL_HANDLER, " STRI(SSM_B7_ORIGINAL_HANDLER) "\n");
+__asm__(".equ MP_B7_RX_STAGING, " STRI(SSM_B7_RX_STAGING) "\n");
+__asm__(".equ MP_B7_TX_BUFFER, " STRI(SSM_B7_TX_BUFFER) "\n");
+__asm__(".equ MP_B7_TX_COUNT, " STRI(SSM_B7_TX_COUNT) "\n");
+__asm__(".equ MP_B7_RAM_PREFIX, " STRI(SSM_B7_RAM_PREFIX) "\n");
+__asm__(".equ MP_B7_WINDOW_START, " STRI(SSM_B7_WINDOW_START) "\n");
+__asm__(".equ MP_B7_WINDOW_END, " STRI(SSM_B7_WINDOW_END) "\n");
+__asm__(".equ MP_B7_RECV, " STRI(SSM_B7_RECV) "\n");
+__asm__(".equ MP_B7_SEND, " STRI(SSM_B7_SEND) "\n");
+__asm__(".equ MP_B7_TRAILER, " STRI(SSM_B7_TRAILER) "\n");
+__asm__(".equ MP_B7_FINAL, " STRI(SSM_B7_FINAL) "\n");
+__asm__(".equ MP_B7_NRC, " STRI(SSM_B7_NRC) "\n");
+#endif
+
+__asm__(".equ MP_A8_ENABLED, " STRI(A8_ENHANCED) "\n");
+#if A8_ENHANCED
+__asm__(".equ MP_A8_ROM_START, " STRI(SSM_A8_ROM_START) "\n");
+__asm__(".equ MP_A8_ROM_LIMIT, " STRI(SSM_A8_ROM_LIMIT) "\n");
+__asm__(".equ MP_A8_RX_BASE, " STRI(SSM_A8_RX_BASE) "\n");
+__asm__(".equ MP_A8_TX_HDR, " STRI(SSM_A8_TX_HDR) "\n");
+__asm__(".equ MP_A8_TX_VALUES, " STRI(SSM_A8_TX_VALUES) "\n");
+__asm__(".equ MP_A8_RECV, " STRI(SSM_A8_RECV) "\n");
+__asm__(".equ MP_A8_SEND, " STRI(SSM_A8_SEND) "\n");
+__asm__(".equ MP_A8_NRC, " STRI(SSM_A8_NRC) "\n");
+__asm__(".equ MP_A8_FINAL, " STRI(SSM_A8_FINAL) "\n");
+__asm__(".equ MP_A8_GETTERS, " STRI(SSM_A8_GETTERS) "\n");
+__asm__(".equ MP_A8_ID_LIMIT, " STRI(SSM_A8_ID_LIMIT) "\n");
+__asm__(".equ MP_A8_TRAILER, " STRI(SSM_A8_TRAILER) "\n");
 #endif

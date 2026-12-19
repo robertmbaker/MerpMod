@@ -124,6 +124,8 @@ typedef struct
 	float DeltaMapCompensation;
 	float SDMafBlendRatio;
 	float SDMafFromBlend;
+	float SdIatComp;
+	float SdEctComp;
 
 #if DUALMAF_HACKS
 	float MafFromDualSensorScaling;
@@ -139,6 +141,9 @@ typedef struct
 	unsigned char	FFSEngaged;
 	unsigned char	ClutchSwitchLast;
 	unsigned char FFSGear;
+#if RLIVETUNER_DYNAMIC_PUSH
+    unsigned char pushV2RevPadding; /* occupies prior alignment byte */
+#endif
 	float 	RevLimCut;	//96
 	float 	RevLimResume;
   	float  	RedLineCut;
@@ -185,7 +190,11 @@ typedef struct
 	unsigned char ProgModeCurrentMode;
 	unsigned char ProgModeValueFlashes;
 	unsigned char ValetMode;
-	unsigned char asdf3;
+	#if RLIVETUNER_DYNAMIC_PUSH
+    unsigned char pushV2ProgPadding[3]; /* asdf3 and two prior alignment bytes */
+#else
+    unsigned char asdf3;
+#endif
 	float ProgModeValue;
 #endif
 
@@ -193,6 +202,9 @@ typedef struct
 	//Timing Hack params
 	unsigned char 	LCTimingMode;
 	unsigned char	TimingHackEnabled;
+#if RLIVETUNER_DYNAMIC_PUSH
+    unsigned short pushV2Stage; /* occupies prior two alignment bytes */
+#endif
 	float	BaseTiming;
 	float 	FinalTiming;	//97
 	float	TimingOutput;
@@ -255,7 +267,11 @@ typedef struct
 	unsigned long ScannedStackPointer;
 #endif
 
+#if RLIVETUNER_DYNAMIC_PUSH
+union { long RamHoleSpace; PushV2Storage pushV2; };
+#else
 long	RamHoleSpace;
+#endif
 char	RamHoleEndMarker; //end of static RAM variables
 
 //Dynamic RAM tuning should be at the end of the RAM hole to not have to

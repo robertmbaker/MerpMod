@@ -20,6 +20,22 @@ SECTIONS
 	{
 		*(Pull3DFloatRamInjectStart)
 	}
+	hSvcReadA8EnhancedStart 0x0008F170 : AT (0x0008F170)
+	{
+		KEEP(*(SvcReadA8EnhancedStart))
+	}
+	ASSERT(SIZEOF(hSvcReadA8EnhancedStart) == 0 || SIZEOF(hSvcReadA8EnhancedStart) == 372,
+	       "A8 replacement size changed")
+	SSM_B7_WRITE 0x000FF9E0 : AT (0x000FF9E0)
+	{
+		KEEP(*(SvcWriteB7Code))
+	}
+	ASSERT(SIZEOF(SSM_B7_WRITE) == 0 || SIZEOF(SSM_B7_WRITE) == 276,
+	       "B7 writer size changed")
+	ASSERT(ADDR(SSM_B7_WRITE) + SIZEOF(SSM_B7_WRITE) <= 0x000FFAF8,
+	       "B7 writer overwrites OEM tail data")
+	ASSERT(ADDR(ROMHOLE_START) + SIZEOF(ROMHOLE_START) <= ADDR(SSM_B7_WRITE),
+	       "MerpMod ROM hole overlaps B7 pocket")
 	ROMHOLE_START 0x000DF810 : AT (0x000DF810)
 	{
 		*(RomHole_Identifier)
@@ -38,8 +54,14 @@ SECTIONS
 		*(RomHole_Functions)
 		*(RomHole_RomHoleEndMarker)
 	}
-	RAMHOLE_START 0xFFFFB500 : AT (0xFFFFB500)
+	RAMHOLE_START 0xFFFFB800 : AT (0xFFFFB800)
 	{
 		*(RamHole)
 	}
+	ASSERT(ADDR(RAMHOLE_START) >= 0xFFFFB800,
+	       "MerpMod RAM overlaps OEM ring")
+	ASSERT(ADDR(RAMHOLE_START) + SIZEOF(RAMHOLE_START) <= 0xFFFFBD00,
+	       "MerpMod static RAM exceeds reservation")
+	ASSERT(_pRamVariables == 0xFFFFB804,
+	       "RamVariables base changed: regenerate and verify registry window")
 }

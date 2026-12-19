@@ -246,6 +246,9 @@
 
 #include "IDATranslation.h"
 #include "Externs.h"
+#if RLIVETUNER_DYNAMIC_PUSH
+#include "DynamicPushV2.h"
+#endif
 #include "RamVariables.h"
 
 extern RamVariables pRamVariables;
