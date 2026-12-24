@@ -142,11 +142,11 @@ This was written by Claude Code (an AI agent) for Robert Baker on 2026-12-24.
 - An AI model cannot state what its training data contained, so it cannot
   certify that it never saw related code.
 
-Clean-room statement, to be signed by a person:
+Clean-room statement:
 
     I confirm that, to my knowledge, the implementer was not given and did not
     open the existing enhanced A8 handler's source, disassembly or binary. It
     worked from a written behavioural specification, an unmodified upstream
     MerpMod tree, the unmodified stock ROMs and SharpTune's public source.
 
-    Name:                         Date:
+    Name: Robert Baker            Date: 2026-12-24
