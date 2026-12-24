@@ -6,7 +6,7 @@ reads work as before. Identifiers `000350`-`0FFFFF` also read flash, and
 address the tester supplies.
 
 **Status: on by default for A2TB000N and A2UI001L. Offline checks pass on both.
-Not yet run on an ECU.**
+Bench tested on A2TB000N; A2UI001L has not been run on an ECU.**
 
 ## Enabling it
 
@@ -115,7 +115,13 @@ the two "not possible" notes above for A2TB000N.
 
 ## Bench results
 
-Not done. Section 10.2 of the specification applies to each target.
+| Target | Result |
+|---|---|
+| A2TB000N | Pass, reported by Robert Baker on 2026-12-24 (full MerpMod build) |
+| A2UI001L | Not done |
+
+The individual A2TB000N test steps were not recorded here. Section 10.2 of the
+specification lists the bench tests for each target.
 
 ## Provenance
 
