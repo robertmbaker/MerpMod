@@ -15,7 +15,7 @@ class A2UIPortTests(unittest.TestCase):
         cls.scratch = Path(tempfile.gettempdir())
 
     def compile(self, flags=(), assertions=''):
-        source = '#include "EcuHacks.h"\n#include "SsmB7Write.h"\n#include "SsmA8Read.h"\n'
+        source = '#include "EcuHacks.h"\n#include "SsmB7Write.h"\n#include "SsmExtendedRead.h"\n'
         source += assertions
         with tempfile.TemporaryDirectory(prefix='a2ui-profile-', dir=self.scratch) as d:
             probe = Path(d) / 'probe.c'
@@ -33,10 +33,10 @@ class A2UIPortTests(unittest.TestCase):
             cmd.extend('-D' + f for f in flags)
             return subprocess.run(cmd + [str(probe)], env=env, capture_output=True, text=True)
 
-    def test_default_enables_b7_without_bench_override(self):
+    def test_default_enables_a8_and_b7_without_bench_override(self):
         r = self.compile(assertions='''
-#if A8_ENHANCED != 0 || SSM_B7_WRITE != 1 || SSM_A8_TARGET_VALIDATED != 1 || SSM_B7_TARGET_VALIDATED != 1
-#error "bench-validated A2UI001L profile not enabled by default"
+#if SSM_EXTENDED_READ != 1 || SSM_B7_WRITE != 1 || SSM_B7_TARGET_VALIDATED != 1
+#error "A2UI001L services not enabled by default"
 #endif
 #ifdef SSM_PORT_TEST_BUILD
 #error "default profile must not use the bench override"
@@ -48,10 +48,13 @@ class A2UIPortTests(unittest.TestCase):
         r = self.compile(('SSM_B7_WRITE=1', 'SSM_PORT_TEST_BUILD=1'))
         self.assertEqual(r.returncode, 0, r.stderr)
 
-    def test_a8_without_its_source_is_rejected(self):
-        r = self.compile(('A8_ENHANCED=1',))
-        self.assertNotEqual(r.returncode, 0)
-        self.assertIn('not included in this repository', r.stderr)
+    def test_explicit_override_can_disable_a8(self):
+        r = self.compile(('SSM_EXTENDED_READ=0',), assertions='''
+#if SSM_EXTENDED_READ != 0
+#error "explicit opt-out was ignored"
+#endif
+''')
+        self.assertEqual(r.returncode, 0, r.stderr)
 
     def test_explicit_override_can_disable_b7(self):
         r = self.compile(('SSM_B7_WRITE=0',), assertions='''
@@ -63,11 +66,13 @@ class A2UIPortTests(unittest.TestCase):
 
     def test_verified_oem_profile_relations(self):
         r = self.compile(assertions='''
-#if SSM_A8_RX_BASE + 2 != SSM_B7_RX_STAGING || SSM_A8_RX_BASE != 0xFFFFA700
-#error "A8 count/receive base mismatch"
+#if sSsmXrReceive != SSM_B7_RECV || sSsmXrQueue != SSM_B7_SEND || \\
+    sSsmXrReject != SSM_B7_NRC || sSsmXrFinish != SSM_B7_FINAL || \\
+    dSsmXrTrailer != SSM_B7_TRAILER
+#error "A8 and B7 disagree about a stock helper"
 #endif
-#if SSM_A8_TX_HDR != SSM_B7_TX_BUFFER || SSM_A8_TX_VALUES != SSM_A8_TX_HDR + 1
-#error "response buffer mismatch"
+#if pSsmXrScratchEnd > SSM_B7_TX_COUNT
+#error "A8 scratch RAM reaches the B7 reply count"
 #endif
 #if pRamHoleStart < 0xFFFFB800 || pRamHoleEnd >= 0xFFFFBD00
 #error "reservation crosses reviewed RAM boundaries"

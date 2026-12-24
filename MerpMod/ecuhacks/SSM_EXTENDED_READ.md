@@ -5,11 +5,17 @@ reads work as before. Identifiers `000350`-`0FFFFF` also read flash, and
 `FF0000`-`FFFFFF` read `0xFFFF0000`-`0xFFFFFFFF`. The service never writes to an
 address the tester supplies.
 
-**Status: offline checks pass on both targets. Not yet run on an ECU.**
+**Status: on by default for A2TB000N and A2UI001L. Offline checks pass on both.
+Not yet run on an ECU.**
 
 ## Enabling it
 
-The feature is off by default. To turn it on, add this to the target header:
+A2TB000N and A2UI001L turn this on in their target headers. Set
+`SSM_EXTENDED_READ_OVERRIDE=0` to build either without it, using HEW or
+`tools/build_native.sh`. It is off for every other target.
+
+To support another target, add its `SsmExtendedReadTarget.h` and this line in the
+target header:
 
 ```c
 #define SSM_EXTENDED_READ 1
@@ -17,7 +23,7 @@ The feature is off by default. To turn it on, add this to the target header:
 
 or, with the Makefile, build with
 `make TARGETROM=A2UI001L CC="sh-elf-gcc -DSSM_EXTENDED_READ=1" all`.
-In HEW, also add `ecuhacks/SsmExtendedRead.c` to the project.
+The HEW project already includes `ecuhacks/SsmExtendedRead.c`.
 
 Do not enable it together with any other patch that replaces the `A8` handler.
 Both would try to change the same dispatch pointer.
@@ -97,6 +103,16 @@ Limits of these results:
 - Commit `7af2b6a` has no A2TB000N target, so only the feature-only build was
   possible for that ROM.
 
+## Integration results (2026-12-24)
+
+These cover the full MerpMod build with the feature on by default, and replace
+the two "not possible" notes above for A2TB000N.
+
+| Check | A2TB000N | A2UI001L |
+|---|---|---|
+| Full build passes `check_image.py` | Pass | Pass |
+| B7 verifier and profile tests | Pass | Pass |
+
 ## Bench results
 
 Not done. Section 10.2 of the specification applies to each target.
@@ -114,6 +130,9 @@ This was written by Claude Code (an AI agent) for Robert Baker on 2026-12-24.
 - The later commit `7637147` on `aijmod` adds an existing extended A8 handler.
   Its file names, commit subject and lists of matching file names were seen
   while finding a clean base. No content of those files was displayed or read.
+- Integrator's note: commit `7637147` holds settings and a checker for an older
+  reader, but not that reader's code. They were removed when this handler was
+  integrated.
 - An AI model cannot state what its training data contained, so it cannot
   certify that it never saw related code.
 

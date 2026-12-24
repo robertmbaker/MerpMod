@@ -96,7 +96,7 @@ explicit feature configuration. Unknown targets default off. Explicit
 SSM_B7_WRITE=1 requires DYN_RAMTUNING and RAM_PERSIST plus either a validated
 profile or the deliberate SSM_PORT_TEST_BUILD=1 qualification bypass. The bypass
 does not set TARGET_VALIDATED and must not be confused with bench qualification.
-Use SSM_B7_WRITE_OVERRIDE=1 and A8_ENHANCED_OVERRIDE=1 with that build flag for the
+Use SSM_B7_WRITE_OVERRIDE=1 and SSM_EXTENDED_READ_OVERRIDE=1 with that build flag for the
 A2UI candidate; defaults remain off. Static checks reject impossible constants;
 they cannot prove semantic correctness or real free space.
 

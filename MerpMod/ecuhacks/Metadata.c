@@ -14,7 +14,6 @@
 
 #include "EcuHacks.h"
 #include "SsmB7Write.h"
-#include "SsmA8Read.h"
 
 const long HERPDERP __attribute__ ((section ("TestSection1"),aligned(4))) =	0x12345678;
 
@@ -218,16 +217,6 @@ modinfo	:	ModInfo OpDelim
         endaddress: (int)RamtuneWriteSvcEnd - 1,
         name: STRI(Dynamic RAM Tuning - B7 writer body)
     };
-#endif
-	// Optional enhanced SSM A8 reader. Its source is not included; see SsmA8Read.h.
-#if A8_ENHANCED
-	const MetaPatch SvcReadA8EnhancedStart METADATA =
-	{
-		op: OpPatch,
-		startaddress: SSM_A8_ROM_START,
-		endaddress: SSM_A8_ROM_LIMIT - 1,
-		name: STRI(Dynamic RAM Tuning - A8 enhanced reader)
-	};
 #endif
 #endif
 

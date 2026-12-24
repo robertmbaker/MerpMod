@@ -47,10 +47,6 @@
 							//
 #define RAM_PERSIST 1		//
 #define DYN_RAMTUNING 1		//
-// The enhanced A8 reader source is not part of this repository; see SsmA8Read.h.
-#ifndef A8_ENHANCED
-#define A8_ENHANCED 0
-#endif
 // B7 is opt-in by validated target capability; command-line 0 disables it.
 #ifndef SSM_B7_WRITE
 #if defined(SSM_B7_TARGET_VALIDATED) && SSM_B7_TARGET_VALIDATED && DYN_RAMTUNING

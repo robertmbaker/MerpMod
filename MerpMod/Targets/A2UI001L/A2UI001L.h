@@ -278,12 +278,12 @@
 #define hPull3DFloatRamInjectStart (0x00002168)
 #define hPull3DFloatRamInjectEnd (0x0000218C)
 
-// A8 RAM reads and B7 RAM writes confirmed on the bench by the user.
+// B7 RAM writes confirmed on the bench by the user.
 // This target has its own switches; preserve command-line opt-outs.
-#define SSM_A8_TARGET_VALIDATED 1
 #define SSM_B7_TARGET_VALIDATED 1
-#ifndef A8_ENHANCED
-#define A8_ENHANCED 0 // reader source not included; see SsmA8Read.h
+// SSM A8 reads: SsmExtendedRead.c. See SSM_EXTENDED_READ.md for its test status.
+#ifndef SSM_EXTENDED_READ
+#define SSM_EXTENDED_READ 1
 #endif
 #ifndef SSM_B7_WRITE
 #if SSM_B7_TARGET_VALIDATED && DYN_RAMTUNING
@@ -292,18 +292,6 @@
 #define SSM_B7_WRITE 0
 #endif
 #endif
-#define SSM_A8_ROM_START 0x0008F170
-#define SSM_A8_ROM_LIMIT 0x0008F2E4
-#define SSM_A8_RX_BASE 0xFFFFA700
-#define SSM_A8_TX_HDR 0xFFFFA7FF
-#define SSM_A8_TX_VALUES 0xFFFFA800
-#define SSM_A8_RECV 0x00091F76
-#define SSM_A8_SEND 0x00091F12
-#define SSM_A8_NRC 0x0008E16C
-#define SSM_A8_FINAL 0x000919E2
-#define SSM_A8_GETTERS 0x0005C664
-#define SSM_A8_ID_LIMIT 0x350
-#define SSM_A8_TRAILER 0x0008F76C
 #define SSM_B7_ROM_START 0x000FF9E0
 #define SSM_B7_ROM_LIMIT 0x000FFAF8
 #define SSM_B7_DISPATCH_PTR 0x0008F6BC

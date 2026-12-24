@@ -32,10 +32,6 @@ SECTIONS
 	ASSERT(SIZEOF(SSM_B7_WRITE) == 0 ||
 	       ADDR(ROMHOLE_START) + SIZEOF(ROMHOLE_START) <= ADDR(SSM_B7_WRITE),
 	       "MerpMod ROM hole overlaps B7 writer pocket")
-	hSvcReadA8EnhancedStart 0x000939D8 : AT (0x000939D8)
-	{
-		*(SvcReadA8EnhancedStart)
-	}
 	PUSH_V2_CODE 0x000BF400 : AT (0x000BF400)
 	{
 		_PushV2Start = .;

@@ -14,7 +14,10 @@
 #define ECU_CALIBRATION_CHARS (8)
 // This ROM's B7 dispatcher, helpers, scratch RAM and code pocket are verified.
 #define SSM_B7_TARGET_VALIDATED 1
-#define SSM_A8_TARGET_VALIDATED 1
+// SSM A8 reads: SsmExtendedRead.c. See SSM_EXTENDED_READ.md for its test status.
+#ifndef SSM_EXTENDED_READ
+#define SSM_EXTENDED_READ 1
+#endif
 // Only this target reserves CustomCan mailboxes 29/30 for dynamic push v1.
 #define RLIVETUNER_DYNAMIC_PUSH 1
 #include "Switch.h"
@@ -318,17 +321,3 @@
 #define SSM_B7_NRC 0x000929D4
 #define SSM_B7_FINAL 0x000962AE
 #define SSM_B7_TRAILER 0x00093FFC
-#define hSvcReadA8EnhancedStart (0x000939D8)
-// Enhanced reader profile; preserve the A2TB bench/reference literal pool.
-#define SSM_A8_ROM_START 0x000939D8
-#define SSM_A8_ROM_LIMIT 0x00093B4C
-#define SSM_A8_RX_BASE 0xFFFFA962
-#define SSM_A8_TX_HDR 0xFFFFAA5F
-#define SSM_A8_TX_VALUES 0xFFFFAA60
-#define SSM_A8_RECV 0x00096842
-#define SSM_A8_SEND 0x000967DE
-#define SSM_A8_NRC 0x000929D4
-#define SSM_A8_FINAL 0x000962AE
-#define SSM_A8_GETTERS 0x0006161C
-#define SSM_A8_ID_LIMIT 0x350
-#define SSM_A8_TRAILER 0x00093FFC

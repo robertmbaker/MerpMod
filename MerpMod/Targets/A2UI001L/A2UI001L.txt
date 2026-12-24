@@ -20,12 +20,6 @@ SECTIONS
 	{
 		*(Pull3DFloatRamInjectStart)
 	}
-	hSvcReadA8EnhancedStart 0x0008F170 : AT (0x0008F170)
-	{
-		KEEP(*(SvcReadA8EnhancedStart))
-	}
-	ASSERT(SIZEOF(hSvcReadA8EnhancedStart) == 0 || SIZEOF(hSvcReadA8EnhancedStart) == 372,
-	       "A8 replacement size changed")
 	SSM_B7_WRITE 0x000FF9E0 : AT (0x000FF9E0)
 	{
 		KEEP(*(SvcWriteB7Code))

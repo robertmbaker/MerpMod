@@ -81,7 +81,7 @@ for name in ('_pRamVariables', '_pMaxRAMTables'):
     assert s0[name][1] == s1[name][1], name
 assert s0['_pRamVariables'] == s1['_pRamVariables']
 assert block(before, s0['_pMaxRAMTables'][0], 4) == block(after, s1['_pMaxRAMTables'][0], 4)
-for start, size in ((0x939D8, 372), (0xEFB00, 276)):
+for start, size in ((0xEFB00, 276),):
     assert block(legacy, start, size) == block(after, start, size)
     assert block(before, start, size) == block(after, start, size)
 m0, m1 = map(ram_members, [args.baseline, args.candidate])
@@ -117,6 +117,6 @@ for (address, scale, kind), row in zip(struct.iter_unpack('>IHBx', block(after, 
         assert address == s1['_pRamVariables'][0] + m1[row['source'].split('.')[1]], row['id']
 print(json.dumps({'catalog_crc32': '5FAB1BD5', 'catalog_ids': 60, 'verified_linked_descriptors': 52,
                   'v1_baseline_guarded_handlers_byte_identical': True, 'status': 'OFFLINE_LINKED_V2_VERIFIED', 'pocket': [hex(a), hex(z)], 'bytes': z - a,
-                  'fixed_mailboxes_unchanged': True, 'a8_b7_handlers_byte_identical': True,
+                  'fixed_mailboxes_unchanged': True, 'b7_handler_byte_identical': True,
                   'ram_layout_unchanged': True, 'existing_v1_readers_unchanged': True,
                   'layout_ram_offsets': expected, 'stage_timer_offset': m1['pushV2Stage']}, indent=2))

@@ -18,7 +18,7 @@ class ProfileTests(unittest.TestCase):
         cls.tc = Path(os.environ.get('GNUSH_ROOT',
             'C:/Program Files (x86)/Renesas/Hew/Tools/KPIT/GNUSH-ELF/v13.01/sh-elf'))
 
-    def compile_profile(self, overrides='', enabled=True):
+    def compile_profile(self, overrides='', enabled=True, reader_target=None):
         source = '#include "EcuHacks.h"\n' + overrides
         source += '\n#include "SsmB7Write.h"\n'
         if not enabled:
@@ -26,13 +26,16 @@ class ProfileTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='b7-profile-') as directory:
             probe = Path(directory) / 'probe.c'
             probe.write_text(source)
+            if reader_target is not None:
+                (Path(directory) / 'SsmExtendedReadTarget.h').write_text(reader_target)
             env = dict(os.environ)
             env['PATH'] = str(self.tc / 'bin') + os.pathsep + str(
                 self.tc / 'libexec/gcc/sh-elf/4.7-GNUSH_v13.01') + os.pathsep + env['PATH']
             cmd = [str(self.tc / 'bin/sh-elf-gcc.exe'), '-x', 'c', '-m2e', '-mb',
                    '-mrenesas', '-mieee', '-nostdinc', '-fsyntax-only',
                    '-D_TARGET_HEADER_=A2TB000N.h']
-            for include in (self.tc / 'sh-elf/sh-elf/optlibinc',
+            # The fixture folder comes first so that its header hides the real one.
+            for include in (Path(directory), self.tc / 'sh-elf/sh-elf/optlibinc',
                             self.tc / 'sh-elf/lib/gcc/sh-elf/4.7-GNUSH_v13.01/optlibinc',
                             self.root / 'include', self.root / 'Targets/A2TB000N'):
                 cmd.extend(['-I', str(include)])
@@ -92,8 +95,8 @@ class ProfileTests(unittest.TestCase):
 
     def test_unsupported_reader_defaults_off(self):
         result = self.compile_profile(
-            '#undef SSM_A8_TARGET_VALIDATED\n#undef A8_ENHANCED\n#include "Switch.h"\n'
-            '#if A8_ENHANCED\n#error "reader unexpectedly enabled without a target profile"\n#endif\n')
+            '#undef SSM_EXTENDED_READ\n#include "Switch.h"\n#include "SsmExtendedRead.h"\n'
+            '#if SSM_EXTENDED_READ\n#error "reader unexpectedly enabled without a target profile"\n#endif\n')
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_explicit_port_qualification_build(self):
@@ -102,14 +105,16 @@ class ProfileTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_reader_profile_compiles(self):
-        result = self.compile_profile('#include "SsmA8Read.h"\n')
+        result = self.compile_profile('#include "SsmExtendedRead.h"\n')
         self.assertEqual(result.returncode, 0, result.stderr)
 
-    def test_reader_unvalidated_rejected(self):
-        result = self.compile_profile(
-            '#undef SSM_A8_TARGET_VALIDATED\n#undef A8_ENHANCED\n#define A8_ENHANCED 1\n#include "SsmA8Read.h"\n')
+    def test_reader_incomplete_profile_rejected(self):
+        header = self.root / 'Targets/A2TB000N/SsmExtendedReadTarget.h'
+        lines = [l for l in header.read_text().splitlines() if 'sSsmXrQueue' not in l]
+        result = self.compile_profile('#include "SsmExtendedRead.h"\n',
+                                      reader_target='\n'.join(lines) + '\n')
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn('validated A8 target profile', result.stderr)
+        self.assertIn('stock SSM helper address is missing', result.stderr)
 
     def test_zero_helper_rejected(self):
         for helper in ('RECV', 'SEND', 'NRC', 'FINAL', 'TRAILER'):

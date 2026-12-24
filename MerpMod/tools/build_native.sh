@@ -13,11 +13,11 @@ case "$BENCH" in
   1)
     [ "$TARGET" = A2UI001L ] || { printf 'Bench build is only for A2UI001L\n' >&2; exit 1; }
     [ -z "${2:-}" ] || { printf 'Bench build chooses its own output\n' >&2; exit 1; }
-    if [ -n "${A8_ENHANCED_OVERRIDE:-}${SSM_B7_WRITE_OVERRIDE:-}${SSM_PORT_TEST_BUILD:-}" ]; then
+    if [ -n "${SSM_EXTENDED_READ_OVERRIDE:-}${SSM_B7_WRITE_OVERRIDE:-}${SSM_PORT_TEST_BUILD:-}" ]; then
       printf 'Bench build owns all three feature overrides; unset them first\n' >&2
       exit 1
     fi
-    A8_ENHANCED_OVERRIDE=1
+    SSM_EXTENDED_READ_OVERRIDE=1
     SSM_B7_WRITE_OVERRIDE=1
     SSM_PORT_TEST_BUILD=1
     ;;
@@ -60,9 +60,9 @@ if [ -n "${SSM_B7_WRITE_OVERRIDE:-}" ]; then
   case "$SSM_B7_WRITE_OVERRIDE" in 0|1) ;; *) printf 'B7 override must be 0 or 1\n' >&2; exit 1;; esac
   FEATURE_FLAGS=(-D "SSM_B7_WRITE=$SSM_B7_WRITE_OVERRIDE")
 fi
-if [ -n "${A8_ENHANCED_OVERRIDE:-}" ]; then
-  case "$A8_ENHANCED_OVERRIDE" in 0|1) ;; *) printf 'A8 override must be 0 or 1\n' >&2; exit 1;; esac
-  FEATURE_FLAGS+=(-D "A8_ENHANCED=$A8_ENHANCED_OVERRIDE")
+if [ -n "${SSM_EXTENDED_READ_OVERRIDE:-}" ]; then
+  case "$SSM_EXTENDED_READ_OVERRIDE" in 0|1) ;; *) printf 'Extended read override must be 0 or 1\n' >&2; exit 1;; esac
+  FEATURE_FLAGS+=(-D "SSM_EXTENDED_READ=$SSM_EXTENDED_READ_OVERRIDE")
 fi
 if [ -n "${SSM_PORT_TEST_BUILD:-}" ]; then
   case "$SSM_PORT_TEST_BUILD" in 0|1) ;; *) printf 'Port-test flag must be 0 or 1\n' >&2; exit 1;; esac
@@ -118,7 +118,8 @@ printf '== Link S-record + ELF/map ==\n'
 link_output -EB --oformat srec -o "$(native_path "$OUT")" -Map "$(native_path "$OUT.map")"
 link_output -EB -o "$(native_path "$OUT.elf")"
 if [ "$BENCH" = 1 ]; then
-  for service in a8 b7; do
+  # The A8 check needs a stock ROM: see tools/ssm_extended_read/check_image.py.
+  for service in b7; do
     report="$RUN/verify-$service.json"
     python "$(native_path "$M/tools/verify_ssm_$service.py")" "$(native_path "$OUT")" \
       --report "$(native_path "$report")"

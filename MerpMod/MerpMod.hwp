@@ -348,6 +348,7 @@
 "C:\Dev\MerpMod\MerpMod\ecuhacks\RamHoleScanner.c" "User" "C source file|ecuhacks" 2 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\RevLimiter.c" "User" "C source file|ecuhacks" 2 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\SparkHacks.c" "User" "C source file|ecuhacks" 2 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\SsmExtendedRead.c" "User" "C source file|ecuhacks" 2 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\SpeedDensity.c" "User" "C source file|ecuhacks" 2 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\SwitchChecks.c" "User" "C source file|ecuhacks" 2 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\TimingHacks.c" "User" "C source file|ecuhacks" 2 
@@ -492,6 +493,7 @@
 "C:\Dev\MerpMod\MerpMod\ecuhacks\RamHoleScanner.c" "0e3443d895fc6d10" 10 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\RevLimiter.c" "0e3443d895fc6d10" 10 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\SparkHacks.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\SsmExtendedRead.c" "0e3443d895fc6d10" 10 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\SpeedDensity.c" "0e3443d895fc6d10" 10 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\SwitchChecks.c" "0e3443d895fc6d10" 10 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\TimingHacks.c" "0e3443d895fc6d10" 10 
@@ -545,6 +547,7 @@
 "C:\Dev\MerpMod\MerpMod\ecuhacks\RamHoleScanner.c" "0c261254f1fc6d10" 2 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\RevLimiter.c" "0c261254f1fc6d10" 2 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\SparkHacks.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\SsmExtendedRead.c" "0c261254f1fc6d10" 2 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\SpeedDensity.c" "0c261254f1fc6d10" 2 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\SwitchChecks.c" "0c261254f1fc6d10" 2 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\TimingHacks.c" "0c261254f1fc6d10" 2 
@@ -642,6 +645,7 @@
 "C:\Dev\MerpMod\MerpMod\ecuhacks\RamHoleScanner.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\RevLimiter.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\SparkHacks.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\SsmExtendedRead.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\SpeedDensity.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\SwitchChecks.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\TimingHacks.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
@@ -705,6 +709,7 @@
 "C:\Dev\MerpMod\MerpMod\ecuhacks\RamHoleScanner.c" "0e3443d895fc6d10" 10 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\RevLimiter.c" "0e3443d895fc6d10" 10 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\SparkHacks.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\SsmExtendedRead.c" "0e3443d895fc6d10" 10 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\SpeedDensity.c" "0e3443d895fc6d10" 10 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\SwitchChecks.c" "0e3443d895fc6d10" 10 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\TimingHacks.c" "0e3443d895fc6d10" 10 
@@ -758,6 +763,7 @@
 "C:\Dev\MerpMod\MerpMod\ecuhacks\RamHoleScanner.c" "0c261254f1fc6d10" 2 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\RevLimiter.c" "0c261254f1fc6d10" 2 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\SparkHacks.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\SsmExtendedRead.c" "0c261254f1fc6d10" 2 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\SpeedDensity.c" "0c261254f1fc6d10" 2 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\SwitchChecks.c" "0c261254f1fc6d10" 2 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\TimingHacks.c" "0c261254f1fc6d10" 2 
@@ -855,6 +861,7 @@
 "C:\Dev\MerpMod\MerpMod\ecuhacks\RamHoleScanner.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\RevLimiter.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\SparkHacks.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\SsmExtendedRead.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\SpeedDensity.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\SwitchChecks.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\TimingHacks.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
@@ -918,6 +925,7 @@
 "C:\Dev\MerpMod\MerpMod\ecuhacks\RamHoleScanner.c" "0e3443d895fc6d10" 10 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\RevLimiter.c" "0e3443d895fc6d10" 10 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\SparkHacks.c" "0e3443d895fc6d10" 10 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\SsmExtendedRead.c" "0e3443d895fc6d10" 10 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\SpeedDensity.c" "0e3443d895fc6d10" 10 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\SwitchChecks.c" "0e3443d895fc6d10" 10 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\TimingHacks.c" "0e3443d895fc6d10" 10 
@@ -971,6 +979,7 @@
 "C:\Dev\MerpMod\MerpMod\ecuhacks\RamHoleScanner.c" "0c261254f1fc6d10" 2 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\RevLimiter.c" "0c261254f1fc6d10" 2 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\SparkHacks.c" "0c261254f1fc6d10" 2 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\SsmExtendedRead.c" "0c261254f1fc6d10" 2 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\SpeedDensity.c" "0c261254f1fc6d10" 2 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\SwitchChecks.c" "0c261254f1fc6d10" 2 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\TimingHacks.c" "0c261254f1fc6d10" 2 
@@ -1068,6 +1077,7 @@
 "C:\Dev\MerpMod\MerpMod\ecuhacks\RamHoleScanner.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\RevLimiter.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\SparkHacks.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
+"C:\Dev\MerpMod\MerpMod\ecuhacks\SsmExtendedRead.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\SpeedDensity.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\SwitchChecks.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
 "C:\Dev\MerpMod\MerpMod\ecuhacks\TimingHacks.c" "$(PROJDIR)\build\$(CONFIGNAME)\work\$(FILELEAF).o" "UnknownCustom" 0 
