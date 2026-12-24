@@ -26,6 +26,13 @@ SECTIONS
 		*(DefinitionData)
 		*(DefinitionDataEnd)
 	}
+	SsmExtendedRead 0x000D7500 : AT (0x000D7500)
+	{
+		*(SsmExtendedRead)
+	}
+	PROVIDE(_SsmExtendedReadFirst = ADDR(SsmExtendedRead));
+	PROVIDE(_SsmExtendedReadLast = ADDR(SsmExtendedRead) + SIZEOF(SsmExtendedRead) - 1);
+	ASSERT(SIZEOF(SsmExtendedRead) <= 0x400, "SsmExtendedRead does not fit in 0xD7500-0xD78FF")
 	.text 0x07001000 : AT (0x07001000)
 	{
 		*(.text)

@@ -231,6 +231,31 @@ modinfo	:	ModInfo OpDelim
 #endif
 #endif
 
+#include "SsmExtendedRead.h"
+
+#if SSM_EXTENDED_READ
+//////////////////////
+//					//
+//SSM EXTENDED READ	//
+//					//
+//////////////////////
+	const MetaReplace SsmExtendedReadHook METADATA =
+	{
+		op: OpReplace4Bytes,
+		address: hSsmXrDispatch,
+		oldval: sSsmXrStockHandler,
+		newval: (int)SsmExtendedRead,
+		name: STRI(SSM A8 Extended Read Dispatch Hook)
+	};
+	const MetaPatch SsmExtendedReadCode METADATA =
+	{
+		op: OpNewPatch,
+		startaddress: (int)SsmExtendedReadFirst,
+		endaddress: (int)SsmExtendedReadLast,
+		name: STRI(SSM A8 Extended Read Code)
+	};
+#endif
+
 #if REVLIM_HACKS
 //////////////////////
 //					//

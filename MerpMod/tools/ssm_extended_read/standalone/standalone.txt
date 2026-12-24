@@ -1,0 +1,18 @@
+SECTIONS
+{
+	/* Identifier text only. Blank in both supported stock ROMs. */
+	ROMHOLE_START 0x000D7900 : AT (0x000D7900)
+	{
+		*(RomHole_Identifier)
+		*(RomHole_RomHoleEndMarker)
+	}
+	/DISCARD/ :
+	{
+		*(RomHole_Misc)
+		*(TestSection1)
+	}
+	RAMHOLE_START 0xFFFFB500 : AT (0xFFFFB500)
+	{
+		*(RamHole)
+	}
+}
