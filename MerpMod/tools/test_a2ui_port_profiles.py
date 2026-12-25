@@ -74,10 +74,10 @@ class A2UIPortTests(unittest.TestCase):
 #if pSsmXrScratchEnd > SSM_B7_TX_COUNT
 #error "A8 scratch RAM reaches the B7 reply count"
 #endif
-#if pRamHoleStart < 0xFFFFB800 || pRamHoleEnd >= 0xFFFFBD00
+#if pRamHoleStart < 0xFFFFAD50 || pRamHoleEnd >= 0xFFFFBF00
 #error "reservation crosses reviewed RAM boundaries"
 #endif
-#if SSM_B7_WINDOW_START != 0x00FFB974 || SSM_B7_WINDOW_END != 0x00FFBD00
+#if SSM_B7_WINDOW_START != 0x00FFAEC4 || SSM_B7_WINDOW_END != 0x00FFBF00
 #error "candidate window differs from reviewed linked layout"
 #endif
 ''')

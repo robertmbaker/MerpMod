@@ -47,8 +47,13 @@
 #define dCalId (0x00002000)
 #define dEcuId (0x000D2658)
 #define dRomHoleStart (0x000DF810)
-#define pRamHoleStart (0xFFFFB800) // above OEM 100x8-byte ring [B4E0,B800)
-#define pRamHoleEnd (0xFFFFBCFF)
+// Same region as A2TB000N, whose stock RAM layout is 0x260 higher here. The stock
+// application uses nothing from AD50 up; its last object starts at AD38.
+// Boot code uses [B4E0,B800) for received messages and, on a stack that starts
+// at BFA0, was seen to write down to BF20 on the bench (2026-12-24). A reset can
+// therefore change tables stored at B4E0-B7FF. The end stays below the stack.
+#define pRamHoleStart (0xFFFFAD50)
+#define pRamHoleEnd (0xFFFFBEFF)
 #define sPull2DFloat (0x000020AC)
 #define sPull3DFloat (0x00002160)
 
@@ -303,8 +308,8 @@
 #define SSM_B7_TX_COUNT 0xFFFFA858
 // Current RamHole prefix is 4 bytes; include ROMtoRAMArrayOffset in the
 // writable window. The ELF verifier MUST confirm actual linked addresses.
-#define SSM_B7_WINDOW_START 0x00FFB974
-#define SSM_B7_WINDOW_END 0x00FFBD00
+#define SSM_B7_WINDOW_START 0x00FFAEC4
+#define SSM_B7_WINDOW_END 0x00FFBF00
 #define SSM_B7_RECV 0x00091F76
 #define SSM_B7_SEND 0x00091F12
 #define SSM_B7_NRC 0x0008E16C

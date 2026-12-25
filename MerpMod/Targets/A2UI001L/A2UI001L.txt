@@ -48,14 +48,14 @@ SECTIONS
 		*(RomHole_Functions)
 		*(RomHole_RomHoleEndMarker)
 	}
-	RAMHOLE_START 0xFFFFB800 : AT (0xFFFFB800)
+	RAMHOLE_START 0xFFFFAD50 : AT (0xFFFFAD50)
 	{
 		*(RamHole)
 	}
-	ASSERT(ADDR(RAMHOLE_START) >= 0xFFFFB800,
-	       "MerpMod RAM overlaps OEM ring")
-	ASSERT(ADDR(RAMHOLE_START) + SIZEOF(RAMHOLE_START) <= 0xFFFFBD00,
-	       "MerpMod static RAM exceeds reservation")
-	ASSERT(_pRamVariables == 0xFFFFB804,
+	ASSERT(ADDR(RAMHOLE_START) >= 0xFFFFAD50,
+	       "MerpMod RAM overlaps stock application RAM")
+	ASSERT(ADDR(RAMHOLE_START) + SIZEOF(RAMHOLE_START) <= 0xFFFFB4E0,
+	       "MerpMod static RAM reaches the boot message buffer")
+	ASSERT(_pRamVariables == 0xFFFFAD54,
 	       "RamVariables base changed: regenerate and verify registry window")
 }
