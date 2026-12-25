@@ -6,7 +6,7 @@ reads work as before. Identifiers `000350`-`0FFFFF` also read flash, and
 address the tester supplies.
 
 **Status: on by default for A2TB000N and A2UI001L. Offline checks pass on both.
-Bench tested on A2TB000N; A2UI001L has not been run on an ECU.**
+Bench tested on both.**
 
 ## Enabling it
 
@@ -118,10 +118,32 @@ the two "not possible" notes above for A2TB000N.
 | Target | Result |
 |---|---|
 | A2TB000N | Pass, reported by Robert Baker on 2026-12-24 (full MerpMod build) |
-| A2UI001L | Not done |
+| A2UI001L | Pass, 2026-12-24 (full MerpMod build with the larger RAM window) |
 
 The individual A2TB000N test steps were not recorded here. Section 10.2 of the
 specification lists the bench tests for each target.
+
+A2UI001L steps, run by Claude Code on Robert Baker's bench ECU through an
+OpenPort 2.0:
+
+| Check | Result |
+|---|---|
+| Flash `000350`-`0FFFFF` read back and compared with the ROM file | Identical |
+| Every request size from 1 to 84, and 200 scattered 84-address reads | Pass, 43 ms per full read |
+| 84 RAM bytes, and all 848 stock parameters, batched against single reads | Same values |
+| 17 malformed or unsupported requests, each followed by a normal read | Refused with `12` or `13` as specified |
+| 7,612 random mixed requests in 3 minutes | No failures |
+| RAM table loaded with B7, run from RAM for 60 s of logging, released | Pass |
+
+- The ROM was a local build that also has Dynamic Push v2, which this branch
+  does not have. The A8 handler, its dispatch pointer and the B7 code are
+  byte-identical in this branch's build.
+- Not tested: a 30-minute polling run, and a running engine.
+- An OpenPort delivers a reply of more than 69 bytes in several pieces. A tester
+  that keeps only the first sees 68 values and may miss its next request. That
+  is a limit of the tester, not of this handler.
+
+Recorded for: Robert Baker, 2026-12-25
 
 ## Provenance
 
