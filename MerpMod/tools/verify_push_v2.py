@@ -87,6 +87,10 @@ for start, size in ((0xEFB00, 276),):
 m0, m1 = map(ram_members, [args.baseline, args.candidate])
 old_only = {'asdf3'}
 new_only = {'pushV2RevPadding', 'pushV2ProgPadding', 'pushV2Stage'}
+recorder = '_knockSlotEdges' in s1
+if recorder:
+    assert s1['_knockSlotEdges'] == (0xFFFFAFB0, 4)
+    new_only.update(('knockDecisionTag', 'knockQualifiedTag', 'knockUnknown'))
 assert m0.keys() - m1.keys() == old_only and m1.keys() - m0.keys() == new_only
 assert all(m0[k] == m1[k] for k in m0.keys() & m1.keys())
 assert m1['pushV2RevPadding'] == m0['FFSGear'] + 1 == m0['RevLimCut'] - 1
@@ -102,11 +106,15 @@ assert len(set(expected)) == 16 and all(0 <= i < m1['MaxDynRAMTables'] for i in 
 assert m1['pushV2Stage'] not in expected and m1['pushV2Stage']+1 not in expected
 with (Path(__file__).resolve().parent.parent / 'Targets/A2TB000N/push_v2.tsv').open(encoding='utf8') as f:
     content = f.read()
-assert zlib.crc32(content.encode('utf8')) == 0x5FAB1BD5
+if recorder:
+    content += Path(f.name).with_name('push_v2_knock.tsv').read_text(encoding='utf8')
+key, count = (0x3EDD62F0, 64) if recorder else (0x5FAB1BD5, 60)
+assert zlib.crc32(content.encode('utf8')) == key
+assert struct.pack('>I', key) in block(after, a, z-a)
 rows = list(csv.DictReader(content.splitlines(), delimiter='\t'))
-assert [int(row['id']) for row in rows] == list(range(1, 61))
+assert [int(row['id']) for row in rows] == list(range(1, count + 1))
 ptr, size = s1['_push2Sources']
-assert a <= ptr < ptr + size <= z and size == 52 * 8
+assert a <= ptr < ptr + size <= z and size == (count - 8) * 8
 for (address, scale, kind), row in zip(struct.iter_unpack('>IHBx', block(after, ptr, size)), rows[8:]):
     dt = row['dtype']
     assert kind == ('F32', 'U8', 'U16').index(dt), row['id']
@@ -115,7 +123,7 @@ for (address, scale, kind), row in zip(struct.iter_unpack('>IHBx', block(after, 
     assert address % {'F32': 4, 'U8': 1, 'U16': 2}[dt] == 0, row['id']
     if row['source'].startswith('pRamVariables.'):
         assert address == s1['_pRamVariables'][0] + m1[row['source'].split('.')[1]], row['id']
-print(json.dumps({'catalog_crc32': '5FAB1BD5', 'catalog_ids': 60, 'verified_linked_descriptors': 52,
+print(json.dumps({'catalog_crc32': f'{key:08X}', 'catalog_ids': count, 'verified_linked_descriptors': count - 8,
                   'v1_baseline_guarded_handlers_byte_identical': True, 'status': 'OFFLINE_LINKED_V2_VERIFIED', 'pocket': [hex(a), hex(z)], 'bytes': z - a,
                   'fixed_mailboxes_unchanged': True, 'b7_handler_byte_identical': True,
                   'ram_layout_unchanged': True, 'existing_v1_readers_unchanged': True,

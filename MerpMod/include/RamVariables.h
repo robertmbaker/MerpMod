@@ -273,6 +273,11 @@ union { long RamHoleSpace; PushV2Storage pushV2; };
 long	RamHoleSpace;
 #endif
 char	RamHoleEndMarker; //end of static RAM variables
+#if KNOCK_SLOT_RECORDER
+unsigned char knockDecisionTag;
+unsigned char knockQualifiedTag;
+unsigned char knockUnknown;
+#endif
 
 //Dynamic RAM tuning should be at the end of the RAM hole to not have to
 //worry about collisions with other RAM variables

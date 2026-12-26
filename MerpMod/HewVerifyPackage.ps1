@@ -35,6 +35,11 @@ try {
         (Get-FileHash -LiteralPath $final.FullName -Algorithm SHA256).Hash) {
         throw 'Final patch does not match the current SharpTune output.'
     }
+    if ($TargetRom -eq 'A2TB000N') {
+        $defs = $stock.Directory.Parent.Parent.FullName
+        $logger = Join-Path $defs ("SubaruDefs\RomRaider\logger\MerpMod\{0}\{0}.xml" -f $final.BaseName)
+        & (Join-Path $PSScriptRoot 'tools\VerifyKnockSlots.ps1') -Image $patched.FullName -Logger $logger -StartedUtc $started
+    }
     Copy-Item -LiteralPath $final.FullName -Destination (Join-Path $Stage $final.Name)
     exit 0
 } catch {

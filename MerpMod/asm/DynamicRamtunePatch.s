@@ -183,3 +183,4 @@ _Pull3DFloatDynExit:
 ! to handle this...
 .include "DynamicRamtune.s"
 .include "SsmB7Write.inc"
+.include "KnockSlots.inc"

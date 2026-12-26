@@ -20,6 +20,17 @@ SECTIONS
 	{
 		*(Pull3DFloatRamInjectStart)
 	}
+	KNOCK_HOOK 0x0000B1C8 : { KEEP(*(KnockDetectorHook)) }
+	KNOCK_BODY 0x000EFC20 : { KEEP(*(KnockSlotCode)) }
+	ASSERT((SIZEOF(KNOCK_HOOK) == 0 && SIZEOF(KNOCK_BODY) == 0) ||
+	       (SIZEOF(KNOCK_HOOK) == 16 && SIZEOF(KNOCK_BODY) == 172),
+	       "Unexpected knock recorder sections")
+	ASSERT(ADDR(SSM_B7_WRITE) + SIZEOF(SSM_B7_WRITE) <= ADDR(KNOCK_BODY) &&
+	       ADDR(KNOCK_BODY) + SIZEOF(KNOCK_BODY) <= 0x000F0000,
+	       "Knock recorder overlaps another ROM section")
+	ASSERT(_pRamVariables == 0xFFFFAFB4, "A2TB RAM prefix changed")
+	ASSERT(DEFINED(_knockSlotEdges) ? _knockSlotEdges == 0xFFFFAFB0 : SIZEOF(KNOCK_BODY) == 0,
+	       "Unexpected knock slot RAM address")
 	SSM_B7_WRITE 0x000EFB00 : AT (0x000EFB00)
 	{
 		KEEP(*(SvcWriteB7Code))

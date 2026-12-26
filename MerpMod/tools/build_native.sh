@@ -2,6 +2,7 @@
 # GPL-3.0-or-later. Native GNU SH build including generated DynamicRamtune config.
 # Usage: bash tools/build_native.sh [source-root] [output.mot] [target]
 # GNUSH_ROOT overrides toolchain root. SSM_B7_WRITE_OVERRIDE=0/1 overrides Switch.h.
+# KNOCK_SLOT_RECORDER_OVERRIDE=1 adds the experimental A2TB000N knock slot recorder.
 # MERPMOD_A2UI_BENCH=1 opts into isolated A2UI001L A8/B7 qualification output.
 set -eu
 M="${1:-$(cd "$(dirname "$0")/.." && pwd)}"
@@ -59,6 +60,11 @@ FEATURE_FLAGS=()
 if [ -n "${SSM_B7_WRITE_OVERRIDE:-}" ]; then
   case "$SSM_B7_WRITE_OVERRIDE" in 0|1) ;; *) printf 'B7 override must be 0 or 1\n' >&2; exit 1;; esac
   FEATURE_FLAGS=(-D "SSM_B7_WRITE=$SSM_B7_WRITE_OVERRIDE")
+fi
+if [ -n "${KNOCK_SLOT_RECORDER_OVERRIDE:-}" ]; then
+  [ "$TARGET" = A2TB000N ] || { printf 'The knock slot recorder is only for A2TB000N\n' >&2; exit 1; }
+  case "$KNOCK_SLOT_RECORDER_OVERRIDE" in 0|1) ;; *) printf 'Knock recorder override must be 0 or 1\n' >&2; exit 1;; esac
+  FEATURE_FLAGS+=(-D "KNOCK_SLOT_RECORDER=$KNOCK_SLOT_RECORDER_OVERRIDE")
 fi
 if [ -n "${SSM_EXTENDED_READ_OVERRIDE:-}" ]; then
   case "$SSM_EXTENDED_READ_OVERRIDE" in 0|1) ;; *) printf 'Extended read override must be 0 or 1\n' >&2; exit 1;; esac

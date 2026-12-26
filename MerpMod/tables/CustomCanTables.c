@@ -45,7 +45,12 @@ CanMessageSetupStruct ccm10 CANDATA = {.id = 0x000,	.ext = 0,	.dlc = 0,	.bus = 0
 CanMessageSetupStruct ccm11 CANDATA = {.id = 0x000,	.ext = 0,	.dlc = 0,	.bus = 0,	.mailBox = 30,	.mcs = mcsTrans, 	.nmc = 0, .rate =  0, .callback = 0};
 #endif
 
+#if KNOCK_SLOT_RECORDER
+// Replace the one-byte link placeholder and three alignment bytes.
+unsigned char knockSlotEdges[4] __attribute__((section("RamHole"),aligned(4)));
+#else
 unsigned char dataLinkedInRam  __attribute__ ((section ("RamHole")));
+#endif
 
 
 //640: BBBB FFFF  //boost fuel press 

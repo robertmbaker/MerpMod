@@ -687,6 +687,21 @@ DEFINERAM("MerpMod RAM Tune End",pRamHoleEnd,"uint32","E");
 
 
 
+#if KNOCK_SLOT_RECORDER
+#define knockSlot0 (&knockSlotEdges[0])
+#define knockSlot1 (&knockSlotEdges[1])
+#define knockSlot2 (&knockSlotEdges[2])
+#define knockSlot3 (&knockSlotEdges[3])
+// E2100..E2106 are local extension IDs. All seven fields are unsigned bytes.
+DEFINERAM("A2TB Knock Edge Slot 0",knockSlot0,"uint8","E2100");
+DEFINERAM("A2TB Knock Edge Slot 1",knockSlot1,"uint8","E2101");
+DEFINERAM("A2TB Knock Edge Slot 2",knockSlot2,"uint8","E2102");
+DEFINERAM("A2TB Knock Edge Slot 3",knockSlot3,"uint8","E2103");
+DEFINERAMVAR("A2TB Knock Decision Tag",knockDecisionTag,"uint8","E2104");
+DEFINERAMVAR("A2TB Knock Qualified Tag",knockQualifiedTag,"uint8","E2105");
+DEFINERAMVAR("A2TB Knock Edge Unknown",knockUnknown,"uint8","E2106");
+#endif
+
 const long endofdeffile __attribute__ ((section ("DefinitionDataEnd"),aligned(4))) = 0x00090009;
 const long endofdeffile1 __attribute__ ((section ("DefinitionDataEnd"),aligned(4))) = 0x00090009;
 const long endofdeffile2 __attribute__ ((section ("DefinitionDataEnd"),aligned(4))) = 0x00090009;

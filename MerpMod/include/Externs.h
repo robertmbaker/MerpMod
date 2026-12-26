@@ -460,7 +460,11 @@ extern CanMessageSetupStruct ccm09;
 extern CanMessageSetupStruct ccm10;
 extern CanMessageSetupStruct ccm11;
 
+#if KNOCK_SLOT_RECORDER
+extern unsigned char knockSlotEdges[4];
+#else
 extern unsigned char dataLinkedInRam;
+#endif
 
 #define cmDTCount 16 
 extern unsigned long cmDTaddr[];

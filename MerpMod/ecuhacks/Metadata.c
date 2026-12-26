@@ -269,12 +269,32 @@ modinfo	:	ModInfo OpDelim
 //MEMORY HACKS		//
 //					//
 //////////////////////
+#if KNOCK_SLOT_RECORDER
+    extern unsigned char KnockHook[], KnockHookEnd[], KnockReset[], KnockCodeEnd[];
+    extern unsigned char KnockQualify[], KnockCountEdge[];
+    const MetaPatch KnockDetectorPatch METADATA = {
+        OpPatch, (int)KnockHook, (int)KnockHookEnd - 1, "Knock slot detector"
+    };
+    const MetaPatch KnockBodyPatch METADATA = {
+        OpNewPatch, (int)KnockReset, (int)KnockCodeEnd - 1, "Knock slot recorder"
+    };
+    const MetaReplace KnockGatePatch METADATA = {
+        OpReplace4Bytes, KNOCK_SLOT_GATE_PTR, KNOCK_SLOT_GATE, (int)KnockQualify, "Knock slot qualification"
+    };
+    const MetaReplace KnockCountPatch METADATA = {
+        OpReplace4Bytes, KNOCK_SLOT_ADD_PTR, KNOCK_SLOT_ADD, (int)KnockCountEdge, "Knock slot edge"
+    };
+#endif
 	const MetaReplace MemResetSubHook METADATA =
 	{
 		op: OpReplace4Bytes,
 		address: hMemoryReset,
 		oldval: sMemoryReset,
+#if KNOCK_SLOT_RECORDER
+		newval: (int)KnockReset,
+#else
 		newval: (int)Initializer,
+#endif
 		name: STRI(Memory Reset Subroutine Hook)
 	};
 #if RAM_PERSIST

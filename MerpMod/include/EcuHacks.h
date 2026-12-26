@@ -253,4 +253,16 @@
 
 extern RamVariables pRamVariables;
 
+#if KNOCK_SLOT_RECORDER
+#if !MEMORY_HACKS || !CAN_HACKS || !DYN_RAMTUNING || !defined(KNOCK_SLOT_GATE_PTR)
+#error "Knock slots require the A2TB000N memory, CAN and RAM tuning layout"
+#endif
+// The three tags occupy existing padding. Never shift the B7 header.
+typedef char KnockSlotLayoutCheck[
+    (__builtin_offsetof(RamVariables, knockDecisionTag) == 365 &&
+     __builtin_offsetof(RamVariables, knockQualifiedTag) == 366 &&
+     __builtin_offsetof(RamVariables, knockUnknown) == 367 &&
+     __builtin_offsetof(RamVariables, ROMtoRAMArrayOffset) == 368) ? 1 : -1];
+#endif
+
 #endif

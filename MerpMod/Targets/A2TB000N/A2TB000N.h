@@ -20,6 +20,16 @@
 #endif
 // Only this target reserves CustomCan mailboxes 29/30 for dynamic push v1.
 #define RLIVETUNER_DYNAMIC_PUSH 1
+// Counts knock events per measurement slot. Experimental and off by default:
+// it hooks the knock detector. See ecuhacks/KNOCK_SLOTS.md before enabling it.
+#ifndef KNOCK_SLOT_RECORDER
+#define KNOCK_SLOT_RECORDER 0
+#endif
+#define KNOCK_SLOT_GATE_PTR 0x000160EC
+#define KNOCK_SLOT_GATE 0x00028734
+#define KNOCK_SLOT_ADD_PTR 0x0004254C
+#define KNOCK_SLOT_ADD 0x0000255C
+#define KNOCK_SLOT_RESUME 0x0000B1D6
 #include "Switch.h"
 #define MOD_CONFIG Switch
 #define MOD_BUILD Testing

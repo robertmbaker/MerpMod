@@ -40,6 +40,15 @@
 #include "EcuHacks.h"
 #include "SsmB7Write.h"
 
+#if KNOCK_SLOT_RECORDER
+__asm__(".equ MP_KNOCK_ENABLED, 1\n"
+        ".equ MP_KNOCK_GATE, " STRI(KNOCK_SLOT_GATE) "\n"
+        ".equ MP_KNOCK_ADD, " STRI(KNOCK_SLOT_ADD) "\n"
+        ".equ MP_KNOCK_RESUME, " STRI(KNOCK_SLOT_RESUME) "\n");
+#else
+__asm__(".equ MP_KNOCK_ENABLED, 0\n");
+#endif
+
 #if DYN_RAMTUNING
 
 unsigned long *pROMtoRAMArrayOffs ROMCODE_DATA = &(pRamVariables.ROMtoRAMArrayOffset);
