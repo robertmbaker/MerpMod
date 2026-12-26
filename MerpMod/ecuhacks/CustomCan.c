@@ -117,7 +117,7 @@ static int pushV2Tick(const unsigned char *request, unsigned short *selection,
             }
             state->phase = 0;
         }
-        if (push2_step(state, ticks, !(PUSH_TXPR & PUSH_TX_BIT), out, readPushV2Signal, bytes, push2Offsets))
+        if (push2_step(state, ticks, PUSH_TXPR & PUSH_TX_BIT, out, readPushV2Signal, bytes, push2Offsets))
             PUSH_TXPR = PUSH_TX_BIT;
         if (!*ticks) state->mode = 0;
         return 1;
@@ -125,7 +125,7 @@ static int pushV2Tick(const unsigned char *request, unsigned short *selection,
     if (*ticks == 125 && !(PUSH_TXPR & PUSH_TX_BIT)) {
         volatile unsigned short *words = (volatile unsigned short *)out;
         words[0] = 0xD352;
-        words[1] = 0x4C82;
+        words[1] = 0x4C00 | PUSH2_BEACON_TAG;
         words[2] = (unsigned short)(PUSH_V2_CATALOG_KEY >> 16);
         words[3] = (unsigned short)PUSH_V2_CATALOG_KEY;
         PUSH_TXPR = PUSH_TX_BIT;

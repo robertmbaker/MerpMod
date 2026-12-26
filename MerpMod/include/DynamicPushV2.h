@@ -6,8 +6,13 @@
 #define PUSH2_LEASE 2000u
 #define PUSH2_STAGE 2000u
 #define PUSH2_ACTIVE 0x80u
+/* Three channels a frame. The beacon tag tells the host which frame indices
+ * this build uses: 0x83 = 6 fast + 16 slow frames, 0x82 = the older 4 + 16. */
+#define PUSH2_FAST_FRAMES 6u
+#define PUSH2_BEACON_TAG 0x83u
 #define PUSH2_INLINE static inline __attribute__((always_inline))
 
+/* seq: bits 0-4 are the sequence number, bits 5-7 how many ticks sending is late. */
 typedef struct { unsigned char token, mode, phase, seq; } PushV2;
 typedef union { unsigned long alignment; PushV2 v; } PushV2Storage;
 
@@ -38,7 +43,7 @@ PUSH2_INLINE int push2_layout(const unsigned char *b, const unsigned short *off,
         while (a) { a &= a - 1; ++fast; }
         while (z) { z &= z - 1; ++slow; }
     }
-    return fast <= 12 && slow <= 48 && (fast | slow);
+    return fast <= PUSH2_FAST_FRAMES * 3 && slow <= 48 && (fast | slow);
 }
 
 PUSH2_INLINE int push2_command(PushV2 *s, unsigned short *stage, unsigned short *left,
@@ -87,40 +92,61 @@ PUSH2_INLINE int push2_command(PushV2 *s, unsigned short *stage, unsigned short 
     return 1;
 }
 
-/* Exactly four fast slots per 10 ticks; four slow slots in each of the
- * first four cycles per 50 ticks. One mailbox attempt/tick, never catch up. */
-PUSH2_INLINE int push2_step(PushV2 *s, unsigned short *left, int ready,
+/* Six fast slots per 10 ticks; four slow slots in each of the first four cycles
+ * per 50 ticks. At most one frame a tick. If the mailbox is still busy, the frame
+ * waits for the next tick and later frames follow in order; slots without a frame
+ * make up the time. Only when already 7 ticks late is a frame dropped. */
+/* busy: nonzero while the mailbox is pending. Pass the masked register, not !x: the
+ * compiler turns that into a shift helper call (see the note on shifts above). */
+PUSH2_INLINE int push2_step(PushV2 *s, unsigned short *left, unsigned int busy,
     volatile unsigned char *out, short (*reader)(unsigned char),
     const unsigned char *b, const unsigned short *off)
 {
-    unsigned int slot, cycle, i, bit, mask, n = 0, index, skip;
-    unsigned int seq = s->seq;
-    unsigned short raw[3];
+    unsigned int slot, cycle, i, bit, mask, n, index, skip, seq, late;
+    const unsigned short *o;
+    unsigned char id[3];
+    short raw;
     if (!*left) return 0;
     --*left;
-    slot = s->phase & 15;
-    cycle = s->phase >> 4;
-    if (slot == 9) {
-        s->phase = cycle == 4 ? 0 : (cycle + 1) << 4;
-        ++s->seq;
-    } else ++s->phase;
-    if (!ready || slot >= 8 || (cycle == 4 && slot >= 4)) return 0;
-    index = slot < 4 ? slot : cycle * 4 + slot;
-    skip = (slot < 4 ? slot : index - 4) * 3;
-    off += slot < 4 ? 0 : 8;
-    raw[0] = raw[1] = raw[2] = 0x8000;
-    for (i = 0; i < 8 && n < 3; ++i) {
-        mask = b[off[i]];
-        for (bit = 0; mask && n < 3; ++bit, mask >>= 1) {
-            if (!(mask & 1)) continue;
-            if (skip) --skip;
-            else raw[n++] = reader(i * 8 + bit + 1);
+    for (;;) {
+        slot = s->phase & 15;
+        cycle = s->phase >> 4;
+        seq = s->seq & 31;
+        late = s->seq >> 5;
+        index = n = 0;
+        if (cycle != 4 || slot < PUSH2_FAST_FRAMES) {
+            index = slot < PUSH2_FAST_FRAMES ? slot : cycle * 4 + slot;
+            skip = (slot < PUSH2_FAST_FRAMES ? slot : index - PUSH2_FAST_FRAMES) * 3;
+            o = off + (slot < PUSH2_FAST_FRAMES ? 0 : 8);
+            for (i = 0; i < 8 && n < 3; ++i) {
+                mask = b[o[i]];
+                for (bit = 0; mask && n < 3; ++bit, mask >>= 1) {
+                    if (!(mask & 1)) continue;
+                    if (skip) --skip;
+                    else id[n++] = i * 8 + bit + 1;
+                }
+            }
         }
+        if (n && busy && late < 7) {
+            s->seq += 32;
+            return 0;
+        }
+        if (slot == 9) {
+            s->phase = cycle == 4 ? 0 : (cycle + 1) << 4;
+            s->seq = (late << 5) | ((seq + 1) & 31);
+        } else ++s->phase;
+        if (n) break;
+        if (!late) return 0;
+        s->seq -= 32; /* skip the empty slot */
     }
-    if (!n) return 0;
+    if (busy) return 0;
     out[0] = (index << 3) | (s->token >> 3);
-    out[1] = (s->token << 5) | (seq & 31);
-    for (i = 0; i < 3; ++i) { out[2 + i*2] = raw[i] >> 8; out[3 + i*2] = raw[i]; }
+    out[1] = (s->token << 5) | seq;
+    for (i = 0; i < 3; ++i) {
+        raw = i < n ? reader(id[i]) : (short)0x8000;
+        out[2 + i*2] = (unsigned short)raw >> 8;
+        out[3 + i*2] = raw;
+    }
     return 1;
 }
 #endif

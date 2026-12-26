@@ -39,6 +39,7 @@ SECTIONS
 		KEEP(*(PushV2Data))
 		_PushV2End = .;
 	}
+	ASSERT(SIZEOF(.text) == 0, "Compiler helper code linked outside the ROM patch; calls to it would crash")
 	ASSERT(_PushV2End <= 0x000C0000, "Push v2 exceeds the reserved A2TB000N ROM pocket")
 	ASSERT(_PushV2End <= ADDR(SSM_B7_WRITE), "Push v2 overlaps B7")
 	ASSERT(ADDR(ROMHOLE_START) + SIZEOF(ROMHOLE_START) <= ADDR(SSM_B7_WRITE), "ROM hole reaches the reserved telemetry/B7 pockets")

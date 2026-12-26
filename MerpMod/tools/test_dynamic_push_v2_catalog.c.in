@@ -3,7 +3,7 @@
 #include "DynamicPushV2Read.h"
 #define CHECK(x) do { if (!(x)) return __LINE__; } while (0)
 static const unsigned short offsets[16] = {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15};
-static const unsigned char masks[16] = {255,15,0,0,0,0,0,0,0,240,255,255,255,255,255,15};
+static const unsigned char masks[16] = {255,255,3,0,0,0,0,0,0,0,252,255,255,255,255,15};
 static unsigned char b[16], cmd[8];
 static PushV2 s;
 static unsigned short stage, left;
@@ -65,11 +65,12 @@ int main(void)
     CHECK(upload()); stage=0; commit(); CHECK(!send() && !left);
     CHECK(upload()); commit(); cmd[7]^=1; CHECK(!send() && !left);
     CHECK(upload());
-    b[1]|=16; CHECK(!push2_layout(b,offsets,PUSH_V2_ID_COUNT)); /* overlap */
-    b[1]&=~16; b[7]=1; CHECK(!push2_layout(b,offsets,PUSH_V2_ID_COUNT)); /* 13 fast */
-    b[7]=0; b[15]=(b[15]&~8)|16; CHECK(!push2_layout(b,offsets,PUSH_V2_ID_COUNT)); /* ID 61 */
-    b[15]=(b[15]&~16)|8; b[8]|=1; b[0]&=~1; CHECK(!push2_layout(b,offsets,PUSH_V2_ID_COUNT)); /* 49 slow */
-    b[8]&=~1; b[0]|=1; b[1]|=16; b[9]&=~16; CHECK(!push2_layout(b,offsets,PUSH_V2_ID_COUNT)); /* 13 fast */
+    b[2]|=4; CHECK(!push2_layout(b,offsets,PUSH_V2_ID_COUNT)); /* overlap */
+    b[10]&=~4; CHECK(!push2_layout(b,offsets,PUSH_V2_ID_COUNT)); /* 19 fast */
+    b[2]&=~4; b[10]|=4; CHECK(push2_layout(b,offsets,PUSH_V2_ID_COUNT));
+    b[15]=(b[15]&~8)|16; CHECK(!push2_layout(b,offsets,PUSH_V2_ID_COUNT)); /* ID 61 */
+    b[15]=(b[15]&~16)|8; b[0]=0; b[8]=127; CHECK(!push2_layout(b,offsets,PUSH_V2_ID_COUNT)); /* 49 slow */
+    b[8]=63; CHECK(push2_layout(b,offsets,PUSH_V2_ID_COUNT)); /* 48 slow */
     keyed(0xda,41); CHECK(send() && !stage);
     CHECK(upload()); commit(); CHECK(send() && left==PUSH2_LEASE);
     CHECK(!chunk(0,41) && b[0]==255);
@@ -79,27 +80,35 @@ int main(void)
             keyed(0xd9,42); CHECK(!send());
             keyed(0xd9,41); CHECK(send() && s.seq==seq && s.phase==phase);
         }
-        if (!push2_step(&s,&left,i!=2,out,reader,b,offsets)) continue;
-        CHECK(i%10<8 && (((out[0]&7)<<3)|(out[1]>>5))==41 && (out[1]&31)==(i/10)%32);
-        if (out[0]>>3>=4) ++slow; else ++fast;
+        if (!push2_step(&s,&left,i==2,out,reader,b,offsets)) continue;
+        {
+            /* tick 2 is busy; the first empty slot, tick 38, makes up for it */
+            unsigned int due = i > 2 && i <= 38 ? i - 1 : i;
+            CHECK(due%50<46 && (((out[0]&7)<<3)|(out[1]>>5))==41 && (out[1]&31)==(due/10)%32);
+            CHECK(out[0]>>3==(due%10<6 ? due%10 : due%50/10*4+due%10));
+        }
+        if (out[0]>>3>=6) ++slow; else ++fast;
         for (j=0; j<3; ++j) {
             short v=(short)(((unsigned short)out[2+2*j]<<8)|out[3+2*j]);
             CHECK(v<=-100 && v>=-6000 && v%100==0);
             unsigned int id=-v/100;
             unsigned int expected=((out[0]>>3)*3)+j+1;
             CHECK(id==expected);
-            if (counts[id]) CHECK(i-last[id]==(id>12?50:10));
-            last[id]=i;
+            {
+                unsigned int due = i > 2 && i <= 38 ? i - 1 : i;
+                if (counts[id]) CHECK(due-last[id]==(id>18?50:10));
+                last[id]=due;
+            }
             ++counts[id];
         }
     }
-    CHECK(fast==399 && slow==320 && reads==2157);
-    for (i=1; i<=60; ++i) CHECK(counts[i]==(i>12?20:(i>6 && i<=9?99:100)));
+    CHECK(fast==600 && slow==280 && reads==2640);
+    for (i=1; i<=60; ++i) CHECK(counts[i]==(i>18?20:100));
     keyed(0xda,42); CHECK(!send() && left);
     keyed(0xda,41); CHECK(send() && !left && !s.mode);
     CHECK(upload()); commit(); CHECK(send());
-    for (i=0; i<PUSH2_LEASE; ++i) CHECK(!push2_step(&s,&left,0,out,reader,b,offsets));
-    CHECK(!left && !push2_step(&s,&left,1,out,reader,b,offsets));
+    for (i=0; i<PUSH2_LEASE; ++i) CHECK(!push2_step(&s,&left,1,out,reader,b,offsets));
+    CHECK(!left && !push2_step(&s,&left,0,out,reader,b,offsets));
     /* Low IDs work through the exact production allow mask, with odd padding. */
     s.mode=0;
     keyed(0xd6,41); CHECK(send());
@@ -109,7 +118,7 @@ int main(void)
         CHECK(send());
     }
     cmd[0]=0xd8; cmd[2]=0; cmd[4]=0xed; cmd[5]=0x27; cmd[6]=0x1c; cmd[7]=0x64;
-    CHECK(send() && push2_step(&s,&left,1,out,reader,b,offsets));
+    CHECK(send() && push2_step(&s,&left,0,out,reader,b,offsets));
     CHECK(out[0]==5 && out[1]==0x20 && out[2]==0xff && out[3]==0x9c);
     return 0;
 }

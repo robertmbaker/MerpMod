@@ -2,7 +2,7 @@
 #include "DynamicPushV2.h"
 #define CHECK(x) do { if (!(x)) return __LINE__; } while (0)
 static const unsigned short offsets[16] = {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15};
-static const unsigned char masks[16] = {255,15,0,0,0,0,0,0,0,240,255,255,255,255,255,15};
+static const unsigned char masks[16] = {255,255,3,0,0,0,0,0,0,0,252,255,255,255,255,15};
 static unsigned char b[16], cmd[8];
 static PushV2 s;
 static unsigned short stage, left;
@@ -35,6 +35,31 @@ static void commit(void)
     cmd[0]=0xd8; cmd[1]=41; cmd[2]=cmd[3]=0;
     cmd[4]=crc>>24; cmd[5]=crc>>16; cmd[6]=crc>>8; cmd[7]=crc;
 }
+/* 5,000 ticks with `len` busy ticks in a row every `period`. Frames must arrive
+ * in schedule order; returns how many are missing, or -1 on an error. */
+static int run(unsigned int period, unsigned int at, unsigned int len, unsigned int max_late)
+{
+    unsigned int i, due=0, lost=0;
+    unsigned char out[8];
+    s.phase=s.seq=0; s.token=41; s.mode=PUSH2_ACTIVE;
+    for (i=0; i<16; ++i) b[i]=masks[i];
+    for (i=0; i<5000; ++i) {
+        int busy=period && (i+period-at)%period<len;
+        left=PUSH2_LEASE;
+        if (!push2_step(&s,&left,busy,out,reader,b,offsets)) continue;
+        if (busy) return -1;
+        for (;; ++due) {
+            unsigned int c=due%50/10, t=due%10;
+            if (c==4 ? t>5 : c==3 && t>7) continue; /* empty slot */
+            if (due>i) return -1;
+            if ((out[1]&31)==(due/10)%32 && out[0]>>3==(t<6 ? t : c*4+t)) break;
+            ++lost;
+        }
+        if (i-due>max_late) return -1;
+        ++due;
+    }
+    return s.mode==PUSH2_ACTIVE && due+8>=i ? (int)lost : -1;
+}
 int main(void)
 {
     unsigned int i,j,fast=0,slow=0,counts[61]={0};
@@ -53,9 +78,9 @@ int main(void)
     keyed(0xda,41); CHECK(send(8) && !stage);
     CHECK(upload()); commit(); cmd[7]^=1; CHECK(!send(8) && !left);
     CHECK(upload());
-    b[1]|=16; CHECK(!push2_layout(b,offsets,64)); /* overlap */
-    b[1]&=~16; b[7]=1; CHECK(!push2_layout(b,offsets,64)); /* 13 fast */
-    b[7]=0; b[15]|=16; CHECK(!push2_layout(b,offsets,64)); /* 49 slow */
+    b[2]|=4; CHECK(!push2_layout(b,offsets,64)); /* overlap */
+    b[2]&=~4; b[7]=16; CHECK(!push2_layout(b,offsets,64)); /* 19 fast */
+    b[7]=0; b[0]=b[1]=b[2]=0; b[8]=b[9]=b[10]=255; b[15]=0; CHECK(push2_layout(b,offsets,64)==0); /* 56 slow */
     keyed(0xda,41); CHECK(send(8) && !stage);
     CHECK(upload()); commit(); CHECK(send(8) && left==PUSH2_LEASE);
     CHECK(!chunk(0,41) && b[0]==255);
@@ -65,22 +90,35 @@ int main(void)
             keyed(0xd9,42); CHECK(!send(8));
             keyed(0xd9,41); CHECK(send(8) && s.seq==seq && s.phase==phase);
         }
-        if (!push2_step(&s,&left,i!=2,out,reader,b,offsets)) continue;
-        CHECK(i%10<8 && (((out[0]&7)<<3)|(out[1]>>5))==41 && (out[1]&31)==(i/10)%32);
-        if (out[0]>>3>=4) ++slow; else ++fast;
+        if (!push2_step(&s,&left,i==2,out,reader,b,offsets)) continue;
+        {
+            /* tick 2 is busy; the first empty slot, tick 38, makes up for it */
+            unsigned int due = i > 2 && i <= 38 ? i - 1 : i;
+            CHECK(due%50<46 && (((out[0]&7)<<3)|(out[1]>>5))==41 && (out[1]&31)==(due/10)%32);
+            CHECK(out[0]>>3==(due%10<6 ? due%10 : due%50/10*4+due%10));
+        }
+        if (out[0]>>3>=6) ++slow; else ++fast;
         for (j=0; j<3; ++j) {
             short v=(short)(((unsigned short)out[2+2*j]<<8)|out[3+2*j]);
             CHECK(v<=-100 && v>=-6000 && v%100==0);
             ++counts[-v/100];
         }
     }
-    CHECK(fast==399 && slow==320 && reads==2157);
-    for (i=1; i<=60; ++i) CHECK(counts[i]==(i>12?20:(i>6 && i<=9?99:100)));
+    CHECK(fast==600 && slow==280 && reads==2640);
+    for (i=1; i<=60; ++i) CHECK(counts[i]==(i>18?20:100));
     keyed(0xda,42); CHECK(!send(8) && left);
     keyed(0xda,41); CHECK(send(8) && !left && !s.mode);
     CHECK(upload()); commit(); CHECK(send(8));
-    for (i=0; i<PUSH2_LEASE; ++i) CHECK(!push2_step(&s,&left,0,out,reader,b,offsets));
-    CHECK(!left && !push2_step(&s,&left,1,out,reader,b,offsets));
+    for (i=0; i<PUSH2_LEASE; ++i) CHECK(!push2_step(&s,&left,1,out,reader,b,offsets));
+    CHECK(!left && !push2_step(&s,&left,0,out,reader,b,offsets));
+    /* One busy tick every 50, 25 or 10 ticks, or six in a row: late, not lost. */
+    CHECK(run(0,0,0,0)==0);
+    for (i=0; i<50; ++i) CHECK(run(50,i,1,1)==0 && run(50,i,6,6)==0);
+    for (i=0; i<25; ++i) CHECK(run(25,i,1,2)==0);
+    for (i=0; i<10; ++i) CHECK(run(10,i,1,5)==0);
+    CHECK(run(500,3,40,7)>0); /* a long block drops frames, then recovers */
+    CHECK((s.seq>>5)==0);
+    s.mode=0; left=0;
     /* Low IDs work through the exact production allow mask, with odd padding. */
     s.mode=0;
     keyed(0xd6,41); CHECK(send(0));
@@ -90,7 +128,7 @@ int main(void)
         CHECK(send(0));
     }
     cmd[0]=0xd8; cmd[2]=0; cmd[4]=0xed; cmd[5]=0x27; cmd[6]=0x1c; cmd[7]=0x64;
-    CHECK(send(0) && push2_step(&s,&left,1,out,reader,b,offsets));
+    CHECK(send(0) && push2_step(&s,&left,0,out,reader,b,offsets));
     CHECK(out[0]==5 && out[1]==0x20 && out[2]==0xff && out[3]==0x9c);
     return 0;
 }
