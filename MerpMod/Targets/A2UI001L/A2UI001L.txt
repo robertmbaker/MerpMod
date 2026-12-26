@@ -30,6 +30,16 @@ SECTIONS
 	       "B7 writer overwrites OEM tail data")
 	ASSERT(ADDR(ROMHOLE_START) + SIZEOF(ROMHOLE_START) <= ADDR(SSM_B7_WRITE),
 	       "MerpMod ROM hole overlaps B7 pocket")
+	PUSH_V2_CODE 0x000BF400 : AT (0x000BF400)
+	{
+		_PushV2Start = .;
+		KEEP(*(PushV2Code))
+		KEEP(*(PushV2Data))
+		_PushV2End = .;
+	}
+	ASSERT(SIZEOF(.text) == 0, "Compiler helper code linked outside the ROM patch; calls to it would crash")
+	ASSERT(_PushV2End <= 0x000C0000, "Push v2 exceeds the reserved A2UI001L ROM pocket")
+	ASSERT(_PushV2End <= ADDR(SSM_B7_WRITE), "Push v2 overlaps B7")
 	ROMHOLE_START 0x000DF810 : AT (0x000DF810)
 	{
 		*(RomHole_Identifier)

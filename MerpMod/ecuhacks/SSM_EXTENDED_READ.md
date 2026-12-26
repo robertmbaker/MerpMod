@@ -136,8 +136,8 @@ OpenPort 2.0:
 | RAM table loaded with B7, run from RAM for 60 s of logging, released | Pass |
 
 - The ROM was a local build that also has Dynamic Push v2, which this branch
-  does not have. The A8 handler, its dispatch pointer and the B7 code are
-  byte-identical in this branch's build.
+  did not have for A2UI001L at the time. The A8 handler, its dispatch pointer
+  and the B7 code are byte-identical in this branch's build.
 - Not tested: a 30-minute polling run, and a running engine.
 - An OpenPort delivers a reply of more than 69 bytes in several pieces. A tester
   that keeps only the first sees 68 values and may miss its next request. That

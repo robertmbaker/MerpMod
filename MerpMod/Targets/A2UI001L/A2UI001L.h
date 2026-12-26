@@ -35,6 +35,11 @@
 #define CAN_HACKS 1
 #define RAM_PERSIST 1 // preserve the reserved live-tuning region across soft reset
 #define DYN_RAMTUNING 1
+// Dynamic Push v2: mailboxes 29/30 (0x642 request, 0x643 data). Bench tested.
+// -DRLIVETUNER_DYNAMIC_PUSH=0 builds without it.
+#ifndef RLIVETUNER_DYNAMIC_PUSH
+#define RLIVETUNER_DYNAMIC_PUSH 1
+#endif
 #define RAM_HOLE_SCANNER 0
 
 #define EXPECTED_MAF_SENSOR 3.388727f

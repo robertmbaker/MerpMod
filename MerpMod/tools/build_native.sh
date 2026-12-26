@@ -51,9 +51,9 @@ if [ "$BENCH" = 1 ]; then
   printf 'A2UI001L bench qualification only (A8=1, B7=1, port-test=1): %s\n' "$RUN"
 fi
 mkdir -p "$W" "$(dirname "$OUT")"
-if [ "$TARGET" = A2TB000N ]; then
-  python "$(native_path "$M/tools/generate_push_v2.py")" --output "$(native_path "$W/PushV2Catalog.h")"
-  cmp "$W/PushV2Catalog.h" "$M/Targets/A2TB000N/PushV2Catalog.h"
+if [ -f "$M/Targets/$TARGET/push_v2.tsv" ]; then
+  python "$(native_path "$M/tools/generate_push_v2.py")" --target "$TARGET" --output "$(native_path "$W/PushV2Catalog.h")"
+  cmp "$W/PushV2Catalog.h" "$M/Targets/$TARGET/PushV2Catalog.h"
 fi
 FEATURE_FLAGS=()
 if [ -n "${SSM_B7_WRITE_OVERRIDE:-}" ]; then
