@@ -11,7 +11,7 @@ MerpMod is a patch designed for Subaru ecu roms. The goal of this project is to 
 
 You may find more information at the RomRaider 32bit Speed Density forum: http://www.romraider.com/forum/viewforum.php?f=37
 
-These Mods are applied or removed using the SharpTune application from http://github.com/Merp/SharpTune
+These Mods are applied or removed in the Patching tab of RLiveTuner
 
 Mods require custom definition files to edit and log. Please see the definition info below.
 
@@ -29,11 +29,11 @@ Download and install the latest GNUSH toolchain from https://gcc-renesas.com Dur
 
 Clone this repository locally.
 
-MerpMod depends on SharpTune and SubaruDefs to compile patches. 
+MerpMod depends on RLiveTuner and SubaruDefs to compile patches. 
 
-Clone https://github.com/Merp/SubaruDefs
+Clone https://github.com/Merp/SubaruDefs next to this repository.
 
-Clone https://github.com/Merp/SharpTune or download SharpTune.exe. Copy SharpTune.exe to the MerpMod base directory and run it. Select the previously cloned SubaruDefs repository as the definition repo from Menu->Settings->Definition Repo Location. Close SharpTune.
+Install RLiveTuner from its Windows installer (.msi). The build scripts use `C:\Program Files\RLiveTuner\rt-app.exe`. If it is somewhere else, set the environment variable RLIVETUNER to the full path of its rt-app.exe. Run it once. In the Patching tab, select the SubaruDefs folder, the logger base and the ECU base. RLiveTuner remembers them, and builds do not ask for anything.
 
 #Target ROM Selection
 
@@ -46,11 +46,11 @@ TESTROMDIR      $(PROJDIR)\TestRom
 
 #EcuMapTools
 
-SharpTune allows users to import .map files, and converts these to .h header files for use in HEW. This conversion is defined by idatohew.xml.
+TargetSelection.bat uses RLiveTuner to convert .map files to .h header files for use in HEW. This conversion is defined by idatohew.xml.
 
 Map files are imported from /SubaruDisassembly/Maps where / is the folder containing your cloned MerpMod repository.
 
-Entries in the header are persistent (as long as they are defined in idatohew.xml) but are always overridden by entries in the map file! As such, Erroneous entries in the header file must be removed directly from the header file unless overridden by an entry in the map file.
+Entries in the header are persistent (as long as they are defined in idatohew.xml) and win over entries in the map file. Remove wrong entries from the header file. RLiveTuner lists the differences, and does not replace a header that has lines of its own unless you add --force.
 
 #Build Phases
 
@@ -96,7 +96,7 @@ Linker script is set up under Category:Other. Under User Defined options, enter 
 
 ##Build Configurations
 
-Build configuration is passed to SharpTune and back, which determines the config header file used (to select features/options) and determine the appropriate output directories/filenames. e.g. Build config "Flash_Testing" will use Flash.h to select the features by preprocessor options, and after building produces patch files named <CALID>.MerpMod.Flash.Testing.<version>.patch that are saved in the Flash_Testing folder. Also, only "*_Testing" or "*_Release" configs produce definition files, so using "*_Debug" allows you to debug the code in HEW without generating a million useless definitions. More details on these later.
+Build configuration is passed to RLiveTuner and back, which determines the config header file used (to select features/options) and determine the appropriate output directories/filenames. e.g. Build config "Flash_Testing" will use Flash.h to select the features by preprocessor options, and after building produces patch files named <CALID>.MerpMod.Flash.Testing.<version>.patch that are saved in the Flash_Testing folder. Also, only "*_Testing" or "*_Release" configs produce definition files, so using "*_Debug" allows you to debug the code in HEW without generating a million useless definitions. More details on these later.
 
 Configurations:
 
