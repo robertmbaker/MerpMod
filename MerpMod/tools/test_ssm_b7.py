@@ -40,7 +40,8 @@ class B7SourceTests(unittest.TestCase):
     def c_args(self,target='A2TB000N.h',extra=()):
         return ['-m2e','-mb','-mrenesas','-mieee','-nostdinc',
                 '-I',self.work,'-I',ROOT/'include','-I',ROOT/'Targets'/'A2TB000N',
-                '-D','_TARGET_HEADER_='+target,*extra]
+                # The knock recorder shares DynamicRamtune.c but needs symbols from other files.
+                '-D','KNOCK_SLOT_RECORDER=0','-D','_TARGET_HEADER_='+target,*extra]
 
     def build_writer(self,target='A2TB000N.h',extra=(),base=0xEFB00):
         invoke('sh-elf-gcc',*self.c_args(target,extra),'-S',ROOT/'ecuhacks'/'DynamicRamtune.c',
