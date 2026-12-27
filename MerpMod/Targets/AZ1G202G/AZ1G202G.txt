@@ -12,6 +12,24 @@ SECTIONS
 	{
 		*(Pull3DFloatRamInjectStart)
 	}
+	SSM_B7_WRITE 0x000D7900 : AT (0x000D7900)
+	{
+		KEEP(*(SvcWriteB7Code))
+	}
+	ASSERT(SIZEOF(SSM_B7_WRITE) == 0 || SIZEOF(SSM_B7_WRITE) == 276,
+	       "B7 writer size changed")
+	ASSERT(ADDR(SSM_B7_WRITE) + SIZEOF(SSM_B7_WRITE) <= 0x000D7A14,
+	       "B7 writer exceeds its ROM pocket")
+	PUSH_V2_CODE 0x000DB000 : AT (0x000DB000)
+	{
+		_PushV2Start = .;
+		KEEP(*(PushV2Code))
+		KEEP(*(PushV2Data))
+		_PushV2End = .;
+	}
+	ASSERT(SIZEOF(.text) == 0, "Compiler helper code linked outside the ROM patch; calls to it would crash")
+	ASSERT(_PushV2End <= 0x000DC600, "Push v2 exceeds the blank AZ1G202G ROM pocket")
+	ASSERT(_PushV2Start >= ADDR(SSM_B7_WRITE) + SIZEOF(SSM_B7_WRITE), "B7 overlaps push v2")
 	ROMHOLE_START 0x000E1400 : AT (0x000E1400)
 	{
 		*(RomHole_Identifier)
@@ -30,8 +48,16 @@ SECTIONS
 		*(RomHole_Functions)
 		*(RomHole_RomHoleEndMarker)
 	}
+	ASSERT(ADDR(ROMHOLE_START) + SIZEOF(ROMHOLE_START) <= 0x000FFAF8,
+	       "MerpMod ROM hole overwrites stock tail data")
 	RAMHOLE_START 0xFFFFA840 : AT (0xFFFFA840)
 	{
 		*(RamHole)
 	}
+	ASSERT(ADDR(RAMHOLE_START) >= 0xFFFFA840,
+	       "MerpMod RAM overlaps stock application RAM")
+	ASSERT(ADDR(RAMHOLE_START) + SIZEOF(RAMHOLE_START) <= 0xFFFFB4E0,
+	       "MerpMod static RAM reaches the boot message buffer")
+	ASSERT(_pRamVariables == 0xFFFFA844,
+	       "RamVariables base changed: regenerate and verify registry window")
 }

@@ -25,16 +25,26 @@ unsigned short CANBusECAUpdateCount CANDATA = 45;
 //CanMessageSetupStruct ccm02 CANDATA = {.id = 0x641, .ext = 0,	.dlc = 5,	.bus = 0,	.mailBox = 21,	.mcs = mcsTrans, 	.nmc = 0, .rate =   100, .callback = 0}; 
 
 
-CanMessageSetupStruct ccm00 CANDATA = {.id = 0x0EC, .ext = 0,	.dlc = 8,	.bus = 0,	.mailBox = 19,	.mcs = mcsReceive, 	.nmc = 1, .rate =   0, .callback = (unsigned long)&canCallbackECAPacket};
+/* Mailboxes must be ones the stock ROM leaves alone; tools/verify_port.py checks.
+   CUSTOM_CAN_ECA_MB: ethanol sensor receive (0x0EC).
+   CUSTOM_CAN_SPARE_MCS: mcsInactive leaves the mailboxes of unused slots 1-7 untouched. */
+#ifndef CUSTOM_CAN_ECA_MB
+#define CUSTOM_CAN_ECA_MB 19
+#endif
+#ifndef CUSTOM_CAN_SPARE_MCS
+#define CUSTOM_CAN_SPARE_MCS mcsTrans
+#endif
+
+CanMessageSetupStruct ccm00 CANDATA = {.id = 0x0EC, .ext = 0,	.dlc = 8,	.bus = 0,	.mailBox = CUSTOM_CAN_ECA_MB,	.mcs = mcsReceive, 	.nmc = 1, .rate =   0, .callback = (unsigned long)&canCallbackECAPacket};
 // Unused slots. Rate 0 = never sent; at 10 each put an empty frame with ID 000 on
 // the bus every 10 ms, which also delayed Push frames.
-CanMessageSetupStruct ccm01 CANDATA = {.id = 0x000,	.ext = 0,	.dlc = 0,	.bus = 0,	.mailBox = 20,	.mcs = mcsTrans, 	.nmc = 0, .rate =  0, .callback = 0}; 
-CanMessageSetupStruct ccm02 CANDATA = {.id = 0x000,	.ext = 0,	.dlc = 0,	.bus = 0,	.mailBox = 21,	.mcs = mcsTrans, 	.nmc = 0, .rate =  0, .callback = 0}; 
-CanMessageSetupStruct ccm03 CANDATA = {.id = 0x000,	.ext = 0,	.dlc = 0,	.bus = 0,	.mailBox = 22,	.mcs = mcsTrans,    .nmc = 0, .rate =  0, .callback = 0}; 
-CanMessageSetupStruct ccm04 CANDATA = {.id = 0x000,	.ext = 0,	.dlc = 0,	.bus = 0,	.mailBox = 23,	.mcs = mcsTrans, 	.nmc = 0, .rate =  0, .callback = 0};
-CanMessageSetupStruct ccm05 CANDATA = {.id = 0x000,	.ext = 0,	.dlc = 0,	.bus = 0,	.mailBox = 24,	.mcs = mcsTrans, 	.nmc = 0, .rate =  0, .callback = 0};
-CanMessageSetupStruct ccm06 CANDATA = {.id = 0x000, .ext = 0,	.dlc = 0,	.bus = 0,	.mailBox = 25,	.mcs = mcsTrans, 	.nmc = 0, .rate =  0, .callback = 0};
-CanMessageSetupStruct ccm07 CANDATA = {.id = 0x000,	.ext = 0,	.dlc = 0,	.bus = 0,	.mailBox = 26,	.mcs = mcsTrans, 	.nmc = 0, .rate =  0, .callback = 0};
+CanMessageSetupStruct ccm01 CANDATA = {.id = 0x000,	.ext = 0,	.dlc = 0,	.bus = 0,	.mailBox = 20,	.mcs = CUSTOM_CAN_SPARE_MCS, 	.nmc = 0, .rate =  0, .callback = 0}; 
+CanMessageSetupStruct ccm02 CANDATA = {.id = 0x000,	.ext = 0,	.dlc = 0,	.bus = 0,	.mailBox = 21,	.mcs = CUSTOM_CAN_SPARE_MCS, 	.nmc = 0, .rate =  0, .callback = 0}; 
+CanMessageSetupStruct ccm03 CANDATA = {.id = 0x000,	.ext = 0,	.dlc = 0,	.bus = 0,	.mailBox = 22,	.mcs = CUSTOM_CAN_SPARE_MCS,    .nmc = 0, .rate =  0, .callback = 0}; 
+CanMessageSetupStruct ccm04 CANDATA = {.id = 0x000,	.ext = 0,	.dlc = 0,	.bus = 0,	.mailBox = 23,	.mcs = CUSTOM_CAN_SPARE_MCS, 	.nmc = 0, .rate =  0, .callback = 0};
+CanMessageSetupStruct ccm05 CANDATA = {.id = 0x000,	.ext = 0,	.dlc = 0,	.bus = 0,	.mailBox = 24,	.mcs = CUSTOM_CAN_SPARE_MCS, 	.nmc = 0, .rate =  0, .callback = 0};
+CanMessageSetupStruct ccm06 CANDATA = {.id = 0x000, .ext = 0,	.dlc = 0,	.bus = 0,	.mailBox = 25,	.mcs = CUSTOM_CAN_SPARE_MCS, 	.nmc = 0, .rate =  0, .callback = 0};
+CanMessageSetupStruct ccm07 CANDATA = {.id = 0x000,	.ext = 0,	.dlc = 0,	.bus = 0,	.mailBox = 26,	.mcs = CUSTOM_CAN_SPARE_MCS, 	.nmc = 0, .rate =  0, .callback = 0};
 CanMessageSetupStruct ccm08 CANDATA = {.id = 0x640,	.ext = 0,	.dlc = 8,	.bus = 0,	.mailBox = 27,	.mcs = mcsTrans, 	.nmc = 0, .rate =  10, .callback = 0};
 CanMessageSetupStruct ccm09 CANDATA = {.id = 0x641,	.ext = 0,	.dlc = 8,	.bus = 0,	.mailBox = 28,	.mcs = mcsTrans, 	.nmc = 0, .rate =  10, .callback = 0};
 #if RLIVETUNER_DYNAMIC_PUSH

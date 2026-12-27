@@ -4,6 +4,39 @@ SECTIONS
 	{
 		*(RevLimit)
 	}
+	hPull2DFloatRamInjectStart 0x000BE71C : AT (0x000BE71C)
+	{
+		*(Pull2DFloatRamInjectStart)
+	}
+	hPull3DFloatRamInjectStart 0x000BE7D0 : AT (0x000BE7D0)
+	{
+		*(Pull3DFloatRamInjectStart)
+	}
+	SSM_EXTENDED_READ_LOCAL 0x000D8400 : AT (0x000D8400)
+	{
+		KEEP(*(SsmExtendedReadLocal))
+	}
+	_SsmExtendedReadLocalFirst = ADDR(SSM_EXTENDED_READ_LOCAL);
+	_SsmExtendedReadLocalLast = ADDR(SSM_EXTENDED_READ_LOCAL) + SIZEOF(SSM_EXTENDED_READ_LOCAL) - 1;
+	ASSERT(SIZEOF(SSM_EXTENDED_READ_LOCAL) <= 0x400,
+	       "A8 extended read exceeds its flash block")
+	SSM_B7_WRITE 0x000D8800 : AT (0x000D8800)
+	{
+		KEEP(*(SvcWriteB7Code))
+	}
+	ASSERT(SIZEOF(SSM_B7_WRITE) == 0 || SIZEOF(SSM_B7_WRITE) == 276,
+	       "B7 writer size changed")
+	ASSERT(ADDR(SSM_B7_WRITE) + SIZEOF(SSM_B7_WRITE) <= 0x000D8914,
+	       "B7 writer exceeds its flash block")
+	PUSH_V2_CODE 0x000DB000 : AT (0x000DB000)
+	{
+		_PushV2Start = .;
+		KEEP(*(PushV2Code))
+		KEEP(*(PushV2Data))
+		_PushV2End = .;
+	}
+	ASSERT(SIZEOF(.text) == 0, "Compiler helper code linked outside the ROM patch; calls to it would crash")
+	ASSERT(_PushV2End <= 0x000DBC00, "Push v2 exceeds its flash block")
 	ROMHOLE_START 0x000E1000 : AT (0x000E1000)
 	{
 		*(RomHole_Identifier)
@@ -15,6 +48,8 @@ SECTIONS
 		*(RomHole_BoostHackTables)
 		*(RomHole_TimingHackTables)
 		*(RomHole_MapSwitchTables)
+		*(RomHole_ProgModeTables)
+		*(RomHole_PortLoggerTables)
 		*(RomHole_Vin)
 		*(RomHole_Code)
 		*(RomHole_Functions)
@@ -24,4 +59,12 @@ SECTIONS
 	{
 		*(RamHole)
 	}
+	ASSERT(ADDR(ROMHOLE_START) + SIZEOF(ROMHOLE_START) <= 0x000FFAF8,
+	       "MerpMod ROM hole overwrites stock tail data")
+	ASSERT(ADDR(RAMHOLE_START) >= 0xFFFFA570,
+	       "MerpMod RAM overlaps stock application RAM")
+	ASSERT(ADDR(RAMHOLE_START) + SIZEOF(RAMHOLE_START) <= 0xFFFFB4E0,
+	       "MerpMod static RAM reaches the boot message buffer")
+	ASSERT(_pRamVariables == 0xFFFFA574,
+	       "RamVariables base changed: regenerate and verify registry window")
 }

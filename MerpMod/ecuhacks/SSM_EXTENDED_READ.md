@@ -12,7 +12,9 @@ Bench tested on both.**
 
 A2TB000N and A2UI001L turn this on in their target headers. Set
 `SSM_EXTENDED_READ_OVERRIDE=0` to build either without it, using HEW or
-`tools/build_native.sh`. It is off for every other target.
+`tools/build_native.sh`. It is also on by
+default for the eleven ported targets that have a `PORT_NOTES.md`; those have passed
+offline checks only. It is off for every other target.
 
 To support another target, add its `SsmExtendedReadTarget.h` and this line in the
 target header:

@@ -1,12 +1,78 @@
-#define MOD_IDENTIFIER STRI(AZ1E400C.MeRpMoD.Switch.Testing.v00.60.d16.5.17.1134)
-#define MOD_ECUID DFE6006023
-#define MOD_DATE 16.5.17.1134
-#include "Switch.h"
-#define MOD_CONFIG Switch
-#define MOD_BUILD Testing
-#define MOD_RELEASE 0
-#define ECU_CALIBRATION_ID AZ1E400C
+//stock ROM image info
 #define ECU_IDENTIFIER 5152584007
+#define ECU_CALID_BASE AZ1E
+#define ECU_CALID_REV 400C
+#define ECU_CALIBRATION_ID CONCAT(ECU_CALID_BASE, ECU_CALID_REV)
+#define ECU_IDENTIFIER_CHARS (10)
+#define ECU_CALIBRATION_CHARS (8)
+#define AUTO_TRANS 0 // manual: byte 0xC265B is 0x55, see PORT_NOTES.md
+#define SD_DMAP 0
+
+//mod info
+#define MOD_VERSION AM16
+#define MOD_YEAR 21
+#define MOD_MONTH 01
+#define MOD_DAY 31
+
+// HACK CONFIGURATION
+#define MEMORY_HACKS 1
+#define VIN_HACKS 0
+#define VIN_TEST_LOG 0
+#define SWITCH_HACKS 1
+#define SD_HACKS 1
+#define REVLIM_HACKS 1
+#define LC_ADJ_HACKS 1
+#define PROG_MODE 1
+#define SPARK_HACKS 0
+#define CEL_HACKS 1
+#define BOOST_HACKS 1
+#define TIMING_HACKS 1
+#define POLF_HACKS 1
+#define PGWG_HACKS 1
+#define INJECTOR_HACKS 1
+#define E85_HACKS 1
+#define AVCS_HACKS 0
+#define CAN_HACKS 1
+#define DYN_RAMTUNING 1
+#define RAM_HOLE_SCANNER 0
+
+// SSM A8 extended read, B7 RAM write, dynamic push v2 and RAM persistence have not
+// been confirmed on hardware for this ROM. The A8 read is on by default; the others are built only
+// for the offline qualification profile (SSM_PORT_TEST_BUILD=1). -D on the command line overrides.
+#define SSM_B7_TARGET_VALIDATED 0
+#ifndef SSM_PORT_TEST_BUILD
+#define SSM_PORT_TEST_BUILD 0
+#endif
+#ifndef SSM_EXTENDED_READ
+#define SSM_EXTENDED_READ 1
+#endif
+#ifndef SSM_B7_WRITE
+#if SSM_PORT_TEST_BUILD
+#define SSM_B7_WRITE 1
+#else
+#define SSM_B7_WRITE 0
+#endif
+#endif
+// Uses H-CAN mailboxes 29/30 (IDs 0x642 request / 0x643 data).
+#ifndef RLIVETUNER_DYNAMIC_PUSH
+#if SSM_PORT_TEST_BUILD
+#define RLIVETUNER_DYNAMIC_PUSH 1
+#else
+#define RLIVETUNER_DYNAMIC_PUSH 0
+#endif
+#endif
+// Preserve the reserved live-tuning region across soft reset.
+#ifndef RAM_PERSIST
+#if SSM_PORT_TEST_BUILD
+#define RAM_PERSIST 1
+#else
+#define RAM_PERSIST 0
+#endif
+#endif
+
+#define EXPECTED_MAF_SENSOR 3.69385f
+#define EXPECTED_MAF_SD 3.73053f
+
 /////////////////////
 // NonSpecific Rom Info and Routines
 /////////////////////
@@ -14,8 +80,11 @@
 #define dCalId (0x00002004)
 #define dEcuId (0x000D391C)
 #define dRomHoleStart (0x000E2000)
+// The stock application uses nothing from A610 up; its last object is the byte at A5E4.
+// Boot code uses [B4E0,B800) for received messages, and its stack starts at BFA0
+// (seen down to BF20 on A2UI001L), so the end stays below the stack.
 #define pRamHoleStart (0xFFFFA610)
-#define pRamHoleEnd (0xFFFFBF70)
+#define pRamHoleEnd (0xFFFFBEFF)
 #define sPull2DFloat (0x000BE764)
 #define sPull3DFloat (0x000BE818)
 
@@ -53,6 +122,8 @@
 #define tStartupEnrich3_2B (0x85338)
 #define hPull2DFrontO2Scaling (0x4F800)
 #define tFrontO2Scaling (0x87A00)
+#define hPull2DIntakeTempCompensation (0x00039290)
+#define tIntakeTempCompensation (0x0008655C)
 
 /////////////////////
 // Rev Limit Hack
@@ -165,6 +236,8 @@
 #define TestModeBitMask ((unsigned char)0x01)
 #define pDefogFlags ((unsigned char*)0xFFFF67BB)
 #define DefogBitMask ((unsigned char)0x01)
+// High byte of the stock SSM reset word (0xAA55 = armed, 0x4055 = reset request).
+#define pSSMResetByte ((unsigned char*)0xFFFF2F92)
 
 /////////////////////
 // NonSpecific Engine params
@@ -180,14 +253,17 @@
 #define pAtmoPress ((float*)0xFFFF6A70)
 #define pManifoldAbsolutePressure ((float*)0xFFFF6420)
 #define pManifoldRelativePressure ((float*)0xFFFF6424)
-#define pInjectorPulseWidth ((float*)0xFFFF7824)
+#define pInjectorPulseWidth ((float*)0xFFFF7834)
 #define pInjectorLatency ((float*)0xFFFF6F48)
 #define pIntakeAirTemp ((float*)0xFFFF4124)
+// Processed temperatures used by the stock control code, not aliases of the raw sensor floats.
+#define pIntakeChargeTemp ((float*)0xFFFF6570)
+#define pEngineCoolantTemperature ((float*)0xFFFF6564)
 #define pMassAirFlow ((float*)0xFFFF40B4)
 #define pMafSensorVoltage ((short*)0xFFFF4046)
-#define pEngineLoad ((float*)0xFFFF79E0)
+#define pEngineLoad ((float*)0xFFFF65F8)
 #define pReqTorque ((float*)0xFFFF7F58)
-#define pThrottlePlate ((float*)0xFFFF64E8)
+#define pThrottlePlate ((float*)0xFFFF64F0)
 #define pCurrentGear ((unsigned char*)0xFFFF6A01)
 #define pAf1Res ((float*)0xFFFF40C8)
 
@@ -215,3 +291,33 @@
 #define pMemoryResetLimit (0xFFFFBF9F)
 #define hMemoryResetLimit (0x00011C58)
 
+/////////////////////
+// Dynamic RAM Tuning
+/////////////////////
+
+#define hPull2DFloatRamInjectStart (0x000BE76C)
+#define hPull2DFloatRamInjectEnd (0x000BE794)
+#define hPull3DFloatRamInjectStart (0x000BE820)
+#define hPull3DFloatRamInjectEnd (0x000BE844)
+
+/////////////////////
+// SSM B7 RAM write
+/////////////////////
+
+#define SSM_B7_ROM_START 0x000D7900
+#define SSM_B7_ROM_LIMIT 0x000D7A14
+#define SSM_B7_DISPATCH_PTR 0x00077680
+#define SSM_B7_ORIGINAL_HANDLER 0x000762EC
+#define SSM_B7_RAM_START 0xFFFF3000
+#define SSM_B7_RAM_END 0xFFFFBFFF
+#define SSM_B7_RX_STAGING 0xFFFF9FB6
+#define SSM_B7_TX_BUFFER 0xFFFFA0B3
+#define SSM_B7_TX_COUNT 0xFFFFA108
+// Linked dynamic registry (hole start + 0x174) to hole end + 1. The gate checks the ELF.
+#define SSM_B7_WINDOW_START 0x00FFA784
+#define SSM_B7_WINDOW_END 0x00FFBF00
+#define SSM_B7_RECV 0x00078ADE
+#define SSM_B7_SEND 0x00078A7A
+#define SSM_B7_NRC 0x0007468E
+#define SSM_B7_FINAL 0x0007854A
+#define SSM_B7_TRAILER 0x0007759C

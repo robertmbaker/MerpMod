@@ -20,6 +20,10 @@
 #endif
 // Only this target reserves CustomCan mailboxes 29/30 for dynamic push v1.
 #define RLIVETUNER_DYNAMIC_PUSH 1
+// Stock uses HCAN0 mailboxes 1-19; 19 receives ID 0x51B, which the ethanol sensor
+// message (0x0EC) used to replace. Mailbox 20 is free.
+#define CUSTOM_CAN_ECA_MB 20
+#define CUSTOM_CAN_SPARE_MCS mcsInactive // unused slots leave their mailbox alone
 // Counts knock events per measurement slot. Experimental and off by default:
 // it hooks the knock detector. See ecuhacks/KNOCK_SLOTS.md before enabling it.
 #ifndef KNOCK_SLOT_RECORDER
@@ -140,8 +144,10 @@
 
 #define hMafCalc (0x000083B4)
 #define sMafCalc (0x00008358)
-#define hPull2DIntakeTempCompensation (0x00007FF0)
-#define tIntakeTempCompensation (0x000A782C)
+// Timing Compensation A (IAT). 0x7FF0 / 0xA782C, used here before, is the intake
+// temperature sensor scaling: hooking that breaks the IAT reading itself.
+#define hPull2DIntakeTempCompensation (0x00040378)
+#define tIntakeTempCompensation (0x000A65F0)
 #define pEngineCoolantTemperature ((float*)0xffff6ba8)
 
 /////////////////////

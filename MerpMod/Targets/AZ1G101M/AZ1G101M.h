@@ -1,12 +1,78 @@
-#define MOD_IDENTIFIER STRI(AZ1G101M.MeRpMoD.Switch.Testing.v00.60.d16.5.22.2146)
-#define MOD_ECUID F9A5006023
-#define MOD_DATE 16.5.22.2146
-#include "Switch.h"
-#define MOD_CONFIG Switch
-#define MOD_BUILD Testing
-#define MOD_RELEASE 0
-#define ECU_CALIBRATION_ID AZ1G101M
+//stock ROM image info
 #define ECU_IDENTIFIER 5C42584007
+#define ECU_CALID_BASE AZ1G
+#define ECU_CALID_REV 101M
+#define ECU_CALIBRATION_ID CONCAT(ECU_CALID_BASE, ECU_CALID_REV)
+#define ECU_IDENTIFIER_CHARS (10)
+#define ECU_CALIBRATION_CHARS (8)
+#define AUTO_TRANS 0
+#define SD_DMAP 0
+
+//mod info
+#define MOD_VERSION AM16
+#define MOD_YEAR 21
+#define MOD_MONTH 01
+#define MOD_DAY 31
+
+// HACK CONFIGURATION
+#define MEMORY_HACKS 1
+#define VIN_HACKS 0
+#define VIN_TEST_LOG 0
+#define SWITCH_HACKS 1
+#define SD_HACKS 1
+#define REVLIM_HACKS 1
+#define LC_ADJ_HACKS 1
+#define PROG_MODE 1
+#define SPARK_HACKS 0
+#define CEL_HACKS 1
+#define BOOST_HACKS 1
+#define TIMING_HACKS 1
+#define POLF_HACKS 1
+#define PGWG_HACKS 1
+#define INJECTOR_HACKS 1
+#define E85_HACKS 1
+#define AVCS_HACKS 0
+#define CAN_HACKS 1
+#define DYN_RAMTUNING 1
+#define RAM_HOLE_SCANNER 0
+
+// SSM A8 extended read, B7 RAM write, dynamic push v2 and RAM persistence have not
+// been confirmed on hardware for this ROM. The A8 read is on by default; the others are built only
+// for the offline qualification profile (SSM_PORT_TEST_BUILD=1). -D on the command line overrides.
+#define SSM_B7_TARGET_VALIDATED 0
+#ifndef SSM_PORT_TEST_BUILD
+#define SSM_PORT_TEST_BUILD 0
+#endif
+#ifndef SSM_EXTENDED_READ
+#define SSM_EXTENDED_READ 1
+#endif
+#ifndef SSM_B7_WRITE
+#if SSM_PORT_TEST_BUILD
+#define SSM_B7_WRITE 1
+#else
+#define SSM_B7_WRITE 0
+#endif
+#endif
+// Uses H-CAN mailboxes 29/30 (IDs 0x642 request / 0x643 data).
+#ifndef RLIVETUNER_DYNAMIC_PUSH
+#if SSM_PORT_TEST_BUILD
+#define RLIVETUNER_DYNAMIC_PUSH 1
+#else
+#define RLIVETUNER_DYNAMIC_PUSH 0
+#endif
+#endif
+// Preserve the reserved live-tuning region across soft reset.
+#ifndef RAM_PERSIST
+#if SSM_PORT_TEST_BUILD
+#define RAM_PERSIST 1
+#else
+#define RAM_PERSIST 0
+#endif
+#endif
+
+#define EXPECTED_MAF_SENSOR 3.69385f
+#define EXPECTED_MAF_SD 3.73053f
+
 /////////////////////
 // NonSpecific Rom Info and Routines
 /////////////////////
@@ -14,8 +80,11 @@
 #define dCalId (0x00002004)
 #define dEcuId (0x000D44F0)
 #define dRomHoleStart (0x000E1200)
+// The stock application uses nothing from A690 up; its last object is the byte at A664.
+// Boot code uses [B4E0,B800) for received messages, and its stack starts at BFA0
+// (seen down to BF20 on A2UI001L), so the end stays below the stack.
 #define pRamHoleStart (0xFFFFA700)
-#define pRamHoleEnd (0xFFFFBF70)
+#define pRamHoleEnd (0xFFFFBEFF)
 #define sPull2DFloat (0x000BE844)
 #define sPull3DFloat (0x000BE8F8)
 
@@ -28,31 +97,33 @@
 #define pTGVRightVoltage ((unsigned short*)0xFFFF403E)
 #define pRearO2Voltage ((float*)0xFFFF43F8)
 #define sShortToFloat (0x000BE5AC)
-#define hPull2DTipInEnrich (0x343AC)
-#define tTipInEnrich (0x86D6C)
-#define tTipInEnrich2 (0x86D80)
-#define hPull2DCrankingFuel (0x2AEEC)
+#define hPull2DTipInEnrich (0x000345D4)
+#define tTipInEnrich (0x00086D6C)
+#define tTipInEnrich2 (0x00086D80)
+#define hPull2DCrankingFuel (0x0002AEEC)
 #define tCrankingFuelA (0x000862F4)
 #define tCrankingFuelB (0x00086308)
 #define tCrankingFuelC (0x0008631C)
 #define tCrankingFuelD (0x00086330)
 #define tCrankingFuelE (0x00086344)
 #define tCrankingFuelF (0x00086358)
-#define hPull3DStartupEnrich1 (0x2BD64)
-#define tStartupEnrich1Cruise (0x86FFC)
-#define tStartupEnrich1NonCruise (0x86FE0)
-#define hPull2DStartupEnrich2 (0x2BBF4)
-#define tStartupEnrich2_1A (0x863C8)
-#define tStartupEnrich2_1B (0x86404)
-#define tStartupEnrich2_2A (0x8642C)
-#define tStartupEnrich2_2B (0x86468)
-#define hPull2DStartupEnrich3 (0x2B87C)
-#define tStartupEnrich3_1A (0x8636C)
-#define tStartupEnrich3_1B (0x86380)
-#define tStartupEnrich3_2A (0x86394)
-#define tStartupEnrich3_2B (0x863A8)
-#define hPull2DFrontO2Scaling (0x506B0)
-#define tFrontO2Scaling (0x88BE8)
+#define hPull3DStartupEnrich1 (0x0002BD64)
+#define tStartupEnrich1Cruise (0x00086FFC)
+#define tStartupEnrich1NonCruise (0x00086FE0)
+#define hPull2DStartupEnrich2 (0x0002BBF4)
+#define tStartupEnrich2_1A (0x000863C8)
+#define tStartupEnrich2_1B (0x00086404)
+#define tStartupEnrich2_2A (0x0008642C)
+#define tStartupEnrich2_2B (0x00086468)
+#define hPull2DStartupEnrich3 (0x0002B87C)
+#define tStartupEnrich3_1A (0x0008636C)
+#define tStartupEnrich3_1B (0x00086380)
+#define tStartupEnrich3_2A (0x00086394)
+#define tStartupEnrich3_2B (0x000863A8)
+#define hPull2DFrontO2Scaling (0x000506B0)
+#define tFrontO2Scaling (0x00088BE8)
+#define hPull2DIntakeTempCompensation (0x000395DC)
+#define tIntakeTempCompensation (0x000875FC)
 
 /////////////////////
 // Rev Limit Hack
@@ -126,7 +197,7 @@
 // Timing Hacks
 /////////////////////
 
-#define hBaseTiming (0x0042E04)
+#define hBaseTiming (0x00042E04)
 #define pBaseTiming (0xFFFF79A8)
 #define sBaseTiming (0x000391B2)
 #define hPull3DTiming (0x000394C4)
@@ -139,10 +210,10 @@
 #define tBaseTimingRNonCruiseAvcs (0x00087D68)
 #define hTableBaseTimingRNonCruiseAvcs (0x000394D0)
 #define pKcaIam (0xFFFF7CD0)
-#define hFBKCRetardValue (0x3D2AC)
-#define dFBKCRetardValue ((float*)0xCDE0C)
-#define hFBKCRetardValueAlternate (0x3D03C)
-#define dFBKCRetardValueAlternate ((float*)0xCDE1C)
+#define hFBKCRetardValue (0x0003D2AC)
+#define dFBKCRetardValue ((float*)0x000CDE0C)
+#define hFBKCRetardValueAlternate (0x0003D03C)
+#define dFBKCRetardValueAlternate ((float*)0x000CDE1C)
 
 /////////////////////
 // Spark Cut
@@ -153,11 +224,11 @@
 // Flags-Signals
 /////////////////////
 
-#define pResumeFlags ((unsigned char*)0xFFFF61F4)
+#define pResumeFlags ((unsigned char*)0xFFFF61F3)
 #define ResumeBitMask ((unsigned char)0x01)
-#define pCoastFlags ((unsigned char*)0xFFFF61F3)
+#define pCoastFlags ((unsigned char*)0xFFFF61F2)
 #define CoastBitMask ((unsigned char)0x01)
-#define pBrakeFlags ((unsigned char*)0xFFFF61F8)
+#define pBrakeFlags ((unsigned char*)0xFFFF61F4)
 #define BrakeBitMask ((unsigned char)0x01)
 #define pClutchFlags ((unsigned char*)0xFFFF67DB)
 #define ClutchBitMask ((unsigned char)0x01)
@@ -165,6 +236,8 @@
 #define TestModeBitMask ((unsigned char)0x01)
 #define pDefogFlags ((unsigned char*)0xFFFF67D3)
 #define DefogBitMask ((unsigned char)0x01)
+// High byte of the stock SSM reset word (0xAA55 = armed, 0x4055 = reset request).
+#define pSSMResetByte ((unsigned char*)0xFFFF2F9E)
 
 /////////////////////
 // NonSpecific Engine params
@@ -183,11 +256,14 @@
 #define pInjectorPulseWidth ((float*)0xFFFF785C)
 #define pInjectorLatency ((float*)0xFFFF6F64)
 #define pIntakeAirTemp ((float*)0xFFFF4124)
+// Processed temperatures used by the stock control code, not aliases of the raw sensor floats.
+#define pIntakeChargeTemp ((float*)0xFFFF6588)
+#define pEngineCoolantTemperature ((float*)0xFFFF657C)
 #define pMassAirFlow ((float*)0xFFFF40B4)
 #define pMafSensorVoltage ((short*)0xFFFF4046)
 #define pEngineLoad ((float*)0xFFFF6610)
 #define pReqTorque ((float*)0xFFFF7FC4)
-#define pThrottlePlate ((float*)0xFFFF6500)
+#define pThrottlePlate ((float*)0xFFFF6508)
 #define pCurrentGear ((unsigned char*)0xFFFF6A19)
 #define pAf1Res ((float*)0xFFFF40C8)
 
@@ -215,3 +291,33 @@
 #define pMemoryResetLimit (0xFFFFBF9F)
 #define hMemoryResetLimit (0x00011C58)
 
+/////////////////////
+// Dynamic RAM Tuning
+/////////////////////
+
+#define hPull2DFloatRamInjectStart (0x000BE84C)
+#define hPull2DFloatRamInjectEnd (0x000BE874)
+#define hPull3DFloatRamInjectStart (0x000BE900)
+#define hPull3DFloatRamInjectEnd (0x000BE924)
+
+/////////////////////
+// SSM B7 RAM write
+/////////////////////
+
+#define SSM_B7_ROM_START 0x000D7900
+#define SSM_B7_ROM_LIMIT 0x000D7A14
+#define SSM_B7_DISPATCH_PTR 0x0007863C
+#define SSM_B7_ORIGINAL_HANDLER 0x000772FC
+#define SSM_B7_RAM_START 0xFFFF3000
+#define SSM_B7_RAM_END 0xFFFFBFFF
+#define SSM_B7_RX_STAGING 0xFFFFA036
+#define SSM_B7_TX_BUFFER 0xFFFFA133
+#define SSM_B7_TX_COUNT 0xFFFFA188
+// Linked dynamic registry (hole start + 0x174) to hole end + 1. The gate checks the ELF.
+#define SSM_B7_WINDOW_START 0x00FFA874
+#define SSM_B7_WINDOW_END 0x00FFBF00
+#define SSM_B7_RECV 0x00079AA2
+#define SSM_B7_SEND 0x00079A3E
+#define SSM_B7_NRC 0x0007569E
+#define SSM_B7_FINAL 0x0007950E
+#define SSM_B7_TRAILER 0x00078558

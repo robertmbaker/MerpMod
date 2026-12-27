@@ -16,6 +16,17 @@ PROJECT = HERE.parent.parent
 STOCK_SHA256 = {
     "A2TB000N": "2b205780fe90ad4c40475bf748a303f02663666ef1fa5c3099874d1c3f69ca68",
     "A2UI001L": "e12b2ff4db70f86208cb98529121a23072f1b7e703806e3eb4d8ca34eb5100dc",
+    "A2UG002T": "a2184d6c8db17da962bc29c4b695658cd6139af7347c408c469e782c06407975",
+    "A8DK100H": "ee4a354edbd0c73041c3afe179f1724f08f9290f5954693a1855744b9513ac49",
+    "AZ1E400C": "c2fdebbd1f2015c194d8c0afe1937acf22a124ac717adb62c45fb73146da31f5",
+    "AZ1G101M": "8ea25f2ad4866c6b16c67ee2a7618c0ae80b2f025788ab3124cf7bb117a10f8d",
+    "AZ1G101N": "8de91ab382cd04fec9bad4594939170fc7761f8b58d7fe114e61c68df072e7ab",
+    "AZ1G202G": "7ab946705e85525d60aee54c410153d8e86caea63040dc7c18de5b3873091e82",
+    "AZ1G301F": "f215190070235670f28e4a299e2f2a10654dd0513fc23ea6235d22f355359251",
+    "AZ1G701V": "046021ce9fada0a837b27ff6c1d83ed22b1e9a3a459d4525ce851b98fcb40956",
+    "AZ1G900C": "2707903eb447d2ff95876e87418176bcd7f23234a8f4ec727a0db7c4984826ed",
+    "AZ1J500G": "3303cd3bd9934ff15b1288c8da0d7430d4133d9660d00e56037875e7b872907e",
+    "AZ1N100M": "f9d81b0882eaef462380ddc8fe70749b3daa75cea670b36c8d2e86acdc6efd01",
 }
 CODE_WINDOW = (0xD7500, 0xD7900)
 METADATA_ADDRESS = 0x80001000
@@ -33,9 +44,13 @@ def u32(data, offset):
 
 
 def load_target(name):
+    global CODE_WINDOW
     text = (PROJECT / "Targets" / name / "SsmExtendedReadTarget.h").read_text()
-    return {k: int(v, 16) for k, v in
-            re.findall(r"^#define\s+(\w+)\s+\(0x([0-9A-Fa-f]+)\)", text, re.M)}
+    values = {k: int(v, 16) for k, v in
+              re.findall(r"^#define\s+(\w+)\s+\(0x([0-9A-Fa-f]+)\)", text, re.M)}
+    start = values.get("SSMXR_ROM_START", 0xD7500)
+    CODE_WINDOW = (start, start + 0x400)
+    return values
 
 
 def load_stock_rom(path, name):

@@ -1,3 +1,4 @@
-# Must keep LF line endings: shell script, and a generated file that is compared byte for byte.
+# Must keep LF line endings: shell scripts, and generated files that are compared byte for byte.
 *.sh text eol=lf
 PushV2Catalog.h text eol=lf
+push_v2*.tsv text eol=lf

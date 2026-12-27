@@ -1,12 +1,68 @@
-#define MOD_IDENTIFIER STRI(AZ1J500G.MeRpMoD.Switch.Testing.v01.40.d17.2.18.1749)
-#define MOD_ECUID 28D8014023
-#define MOD_DATE 17.2.18.1749
-#include "Switch.h"
-#define MOD_CONFIG Switch
-#define MOD_BUILD Testing
-#define MOD_RELEASE 0
-#define ECU_CALIBRATION_ID AZ1J500G
+//stock ROM image info
 #define ECU_IDENTIFIER 7442594007
+#define ECU_CALID_BASE AZ1J
+#define ECU_CALID_REV 500G
+#define ECU_CALIBRATION_ID CONCAT(ECU_CALID_BASE, ECU_CALID_REV)
+#define ECU_IDENTIFIER_CHARS (10)
+#define ECU_CALIBRATION_CHARS (8)
+#define AUTO_TRANS 0
+#define SD_DMAP 0
+
+//mod info
+#define MOD_VERSION AM16
+#define MOD_YEAR 21
+#define MOD_MONTH 01
+#define MOD_DAY 31
+
+// Not bench tested. The SSM A8 extended read is on by default. B7 write, push and
+// RAM_PERSIST are built only in a qualification build (SSM_PORT_TEST_BUILD=1). See PORT_NOTES.md.
+#if defined(SSM_PORT_TEST_BUILD) && SSM_PORT_TEST_BUILD == 1
+#define PORT_QUALIFICATION 1
+#else
+#define PORT_QUALIFICATION 0
+#endif
+#define SSM_B7_TARGET_VALIDATED 0
+#ifndef SSM_EXTENDED_READ
+#define SSM_EXTENDED_READ 1 // on by default
+#endif
+#ifndef SSM_B7_WRITE
+#define SSM_B7_WRITE PORT_QUALIFICATION
+#endif
+#ifndef RLIVETUNER_DYNAMIC_PUSH
+#define RLIVETUNER_DYNAMIC_PUSH PORT_QUALIFICATION // H-CAN mailboxes 29/30, 0x642/0x643
+#endif
+#ifndef RAM_PERSIST
+#define RAM_PERSIST PORT_QUALIFICATION // keep the live-tuning region across soft reset
+#endif
+
+// HACK CONFIGURATION
+#define MEMORY_HACKS 1
+#define VIN_HACKS 0
+#define VIN_TEST_LOG 0
+#define SWITCH_HACKS 1
+#define SD_HACKS 1
+#define REVLIM_HACKS 1
+#define LC_ADJ_HACKS 1
+#define PROG_MODE 1
+#define SPARK_HACKS 0
+#define CEL_HACKS 1
+#define BOOST_HACKS 1
+#define TIMING_HACKS 1
+#define POLF_HACKS 1
+#define PGWG_HACKS 1
+#define INJECTOR_HACKS 1
+#define E85_HACKS 1
+#define AVCS_HACKS 0
+#define CAN_HACKS 1
+// Stock uses HCAN0 mailboxes 1-19 (19 receives ID 0x51B). Mailbox 20 is free.
+#define CUSTOM_CAN_ECA_MB 20
+#define CUSTOM_CAN_SPARE_MCS mcsInactive // unused slots leave their mailbox alone
+#define DYN_RAMTUNING 1
+#define RAM_HOLE_SCANNER 0
+
+#define EXPECTED_MAF_SENSOR 3.487375f
+#define EXPECTED_MAF_SD 3.73053f
+
 /////////////////////
 // NonSpecific Rom Info and Routines
 /////////////////////
@@ -14,7 +70,10 @@
 #define dCalId (0x00002004)
 #define dEcuId (0x000D5310)
 #define dRomHoleStart (0x000E1000)
+// Highest stock application variable is FFFFA7C0. Boot code uses [B4E0,B800) for
+// received messages; its stack starts at BFA0, so the hole ends below BF20.
 #define pRamHoleStart (0xFFFFA7E0)
+#define pRamHoleEnd (0xFFFFBEFF)
 #define sPull2DFloat (0x000BE774)
 #define sPull3DFloat (0x000BE828)
 
@@ -27,7 +86,7 @@
 #define pTGVRightVoltage ((unsigned short*)0xFFFF403A)
 #define pRearO2Voltage ((float*)0xFFFF43FC)
 #define sShortToFloat (0x000BE4DC)
-#define hPull2DTipInEnrich (0x35650)
+#define hPull2DTipInEnrich (0x35878)
 #define tTipInEnrich (0x8C388)
 #define tTipInEnrich2 (0x8C39C)
 #define hPull2DCrankingFuel (0x2C03C)
@@ -52,6 +111,8 @@
 #define tStartupEnrich3_2B (0x8B9D8)
 #define hPull2DFrontO2Scaling (0x51BC8)
 #define tFrontO2Scaling (0x8E1E8)
+#define tIntakeTempCompensation (0x8CBC8)
+#define hPull2DIntakeTempCompensation (0x3A7F8)
 
 /////////////////////
 // Rev Limit Hack
@@ -111,8 +172,9 @@
 
 #define pPolf4Byte (0xFFFF73EC)
 #define hPull3DPolf (0x00031658)
-#define hPolf (0x00042C98)
-#define sPolf (0x000313F2)
+// The original 0x42C98/0x313F2 pair belongs to another routine.
+#define hPolf (0x0004411C)
+#define sPolf (0x00031404)
 #define pPolfEnrich (0xFFFF73EC)
 #define tPolfKcaAlt (0x0008C688)
 #define hTablePolfKcaAlt (0x00031654)
@@ -144,6 +206,17 @@
 #define dFBKCRetardValueAlternate ((float*)0xCE7A0)
 
 /////////////////////
+// AVCS Hacks
+/////////////////////
+
+#define tIntakeAVCSCruise (0x0008E784)
+#define tIntakeAVCSNonCruise (0x0008E7A0)
+#define tExhaustAVCSCruise (0x0008E848)
+#define tExhaustAVCSNonCruise (0x0008E864)
+#define hPull3DIntakeAVCS (0x00059AAC)
+#define hPull3DExhaustAVCS (0x0005B3EC)
+
+/////////////////////
 // Spark Cut
 /////////////////////
 
@@ -164,6 +237,9 @@
 #define TestModeBitMask ((unsigned char)0x01)
 #define pDefogFlags ((unsigned char*)0xFFFF6833)
 #define DefogBitMask ((unsigned char)0x01)
+// High byte of the stored-data marker word: AA55 = valid, 4055 = clear learned
+// values at next start (stock writers 0x53E04 and 0x53E26).
+#define pSSMResetByte ((unsigned char*)0xFFFF305A)
 
 /////////////////////
 // NonSpecific Engine params
@@ -180,8 +256,11 @@
 #define pManifoldAbsolutePressure ((float*)0xFFFF6470)
 #define pManifoldRelativePressure ((float*)0xFFFF6474)
 #define pInjectorPulseWidth ((float*)0xFFFF77D0)
-#define pInjectorLatency ((float*)0xFFFF6E68)
+#define pInjectorLatency ((float*)0xFFFF6EC8)
 #define pIntakeAirTemp ((float*)0xFFFF4128)
+// Processed temperatures, not aliases for the raw sensor floats above.
+#define pIntakeChargeTemp ((float*)0xFFFF65C0)
+#define pEngineCoolantTemperature ((float*)0xFFFF65B4)
 #define pMassAirFlow ((float*)0xFFFF40B4)
 #define pMafSensorVoltage ((short*)0xFFFF4042)
 #define pEngineLoad ((float*)0xFFFF664C)
@@ -214,3 +293,30 @@
 #define pMemoryResetLimit (0xFFFFBF9F)
 #define hMemoryResetLimit (0x00011A64)
 
+/////////////////////
+// Dynamic RAM Tuning
+/////////////////////
+
+#define hPull2DFloatRamInjectStart (0x000BE77C)
+#define hPull2DFloatRamInjectEnd (0x000BE7A4)
+#define hPull3DFloatRamInjectStart (0x000BE830)
+#define hPull3DFloatRamInjectEnd (0x000BE854)
+
+// SSM B7 RAM write. The A8 addresses are in SsmExtendedReadTarget.h.
+#define SSM_B7_ROM_START 0x000D8000
+#define SSM_B7_ROM_LIMIT 0x000D8114
+#define SSM_B7_DISPATCH_PTR 0x0007D58C
+#define SSM_B7_ORIGINAL_HANDLER 0x0007C168
+#define SSM_B7_RAM_START 0xFFFF3000
+#define SSM_B7_RAM_END 0xFFFFBFFF
+#define SSM_B7_RX_STAGING 0xFFFFA192
+#define SSM_B7_TX_BUFFER 0xFFFFA28F
+#define SSM_B7_TX_COUNT 0xFFFFA2E4
+// From ROMtoRAMArrayOffset (taken from the link) to one past pRamHoleEnd.
+#define SSM_B7_WINDOW_START 0x00FFA954
+#define SSM_B7_WINDOW_END 0x00FFBF00
+#define SSM_B7_RECV 0x0007E9DE
+#define SSM_B7_SEND 0x0007E97A
+#define SSM_B7_NRC 0x0007A4FA
+#define SSM_B7_FINAL 0x0007E44A
+#define SSM_B7_TRAILER 0x0007D4A8

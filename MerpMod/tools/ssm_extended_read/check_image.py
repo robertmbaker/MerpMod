@@ -24,15 +24,15 @@ def reply(*values):
     return "reply", bytes([0xE8, *values])
 
 
-def vectors(name):
-    """Section 9. Vectors 4 and 7 read the calibration ID, so they depend on the target."""
+def vectors(name, rom):
+    """Section 9. Vectors 3, 4 and 7 read stock flash, so they depend on the target."""
     calid = name.encode()
     ram = lambda first, n: [simulated_ram(0xFFFF0000 + first + i) for i in range(n)]
     ff = lambda first, n: [0xFF0000 + first + i for i in range(n)]
     bad = lambda code: ("reject", code)
     yield "1", request([0x11]), reply(0x7A)
     yield "2", request([0, 8, 0x34F]), reply(0x03, 0x3B, 0x2C)
-    yield "3", request([0x350, 0x351, 0x352, 0x353]), reply(0x00, 0x00, 0xFF, 0xFE)
+    yield "3", request([0x350, 0x351, 0x352, 0x353]), reply(*rom[0x350:0x354])
     yield "4", request(range(0xC0000, 0xC0008)), reply(*calid)
     yield "5", request(ff(0x8078, 4)), reply(0xA2, 0xA3, 0xA0, 0xA1)
     yield "6", request([0xFFBFFF]), reply(0x1A)
@@ -100,7 +100,7 @@ def main():
         stack.append(service.check(patched, target, entry, code, payload, want,
                                    length, seed).stack)
 
-    for label, payload, want in vectors(a.target):
+    for label, payload, want in vectors(a.target, rom):
         checks(f"vector {label}", lambda: run(payload, want))
 
     def every_length():

@@ -30,7 +30,7 @@
 #define POLF_HACKS 1
 #define PGWG_HACKS 1
 #define INJECTOR_HACKS 1
-#define E85_HACKS 0
+#define E85_HACKS 1
 #define AVCS_HACKS 0
 #define CAN_HACKS 1
 #define RAM_PERSIST 1 // preserve the reserved live-tuning region across soft reset
@@ -97,6 +97,7 @@
 #define hPull2DFrontO2Scaling (0x0000C12C)
 #define tFrontO2Scaling (0x000A2B68)
 #define tIntakeTempCompensation (0x000A1A84)
+#define hPull2DIntakeTempCompensation (0x0003D1CC)
 
 /////////////////////
 // Rev Limit Hack

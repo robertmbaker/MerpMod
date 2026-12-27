@@ -1,0 +1,64 @@
+id	source	wire_scale	name	unit	gain	bias	builtin	builtin_unit	builtin_gain	builtin_bias	address	dtype	builtin_address	builtin_dtype
+1	*pEngineSpeed	1	Engine Speed	rpm	1	0	RPM	rpm	1	0	00000E	U16	00000E	U16
+2	*pManifoldRelativePressure	10	Manifold Relative Pressure (4-byte)*	psi relative	0.01933677	0	MapRel_Avg	psi	0.0193	0	FF6474	F32	FF6A78	F32
+3	*pThrottlePlate	100	Throttle Plate Opening Angle (4-byte)*	%	1.1904761904761905	0	TPS_E	deg	1	0	FF6540	F32	FF6B14	F32
+4	*pCoolantTemp	100	Coolant Temperature	F	1.8	32	CLT	°C	1	0	000008	U8	000008	U8
+5	pRamVariables.WideBandLambda	1000	Merpmod Wideband	rawdata	1	0					FFA830	F32		
+6	*pCurrentGear	1	Gear (Calculated)*	position	1	0					FF6A79	U8		
+7	pRamVariables.rEthanolCAN	100	Merpmod Trigger Raw Ethanol Value	rawdata	1	0					FFA817	U8		
+8	pRamVariables.FuelPressureDifferential	10	Merpmod Fuel Pressure Delta	rawdata	1	0					FFA838	F32		
+9	*pIam4	10000	IAM (4-byte)*	multiplier	1	0					FF2DE4	F32		
+10	*pEngineLoad	1000	Engine Load (4-Byte)*	g/rev	1	0					FF664C	F32		
+11	(*(const volatile float*)0xFFFF5F0CUL)	100	Turbo Dynamics Integral (4-byte)*	absolute %	1	0					FF5F0C	F32		
+12	(*(const volatile float*)0xFFFF5EFCUL)	10	Boost Error*	psi	0.01933677	0					FF5EFC	F32		
+13	(*(const volatile float*)0xFFFF5F04UL)	10	Target Boost (4-byte)*	psi relative sea level	0.01933677	-14.695945200000001					FF5F04	F32		
+14	(*(const volatile float*)0xFFFF5F08UL)	100	Turbo Dynamics Proportional (4-byte)*	absolute %	1	0					FF5F08	F32		
+15	*pFbkc4	100	Feedback Knock Correction (4-byte)*	degrees	1	0					FF7BD4	F32		
+16	(*(const volatile float*)0xFFFF7C44UL)	100	Knock Correction Advance (IAM only)*	degrees	1	0					FF7C44	F32		
+17	(*(const volatile float*)0xFFFF7C70UL)	100	Fine Learning Knock Correction (4-byte)*	degrees	1	0					FF7C70	F32		
+18	(*(const volatile float*)0xFFFF7BD0UL)	100	Knock Correction Advance (4-byte)*	degrees	1	0					FF7BD0	F32		
+19	*pInjectorLatency	1	Fuel Injector #1 Latency (4-byte)*	ms	0.001	0					FF6EC8	F32		
+20	*pManifoldAbsolutePressure	10	Manifold Absolute Pressure (4-byte)*	psi absolute	0.01933677	0					FF6470	F32		
+21	(*(const volatile float*)0xFFFF791CUL)	100	Ignition Base Timing*	degrees	1	0					FF791C	F32		
+22	(*(const volatile float*)0xFFFF6548UL)	100	Tip-in Throttle*	%	1	0					FF6548	F32		
+23	(*(const volatile float*)0xFFFF7670UL)	1000	Tip-in Enrichment (Last Calculated)*	raw ecu value	1	0					FF7670	F32		
+24	*pReqTorque	10	Requested Torque*	raw ecu value	1	0					FF7F38	F32		
+25	(*(const volatile float*)0xFFFF7F30UL)	100	Target Throttle Plate Position*	%	1.1904761904761905	0					FF7F30	F32		
+26	*pInjectorPulseWidth	1	Fuel Injector #1 Pulse Width (4-byte)*	ms	0.001	0					FF77D0	F32		
+27	(*(const volatile float*)0xFFFF5F20UL)	100	Primary Wastegate Duty Maximum* (4-byte)*	%	1	0					FF5F20	F32		
+28	(*(const volatile float*)0xFFFF7190UL)	10000	A/F Correction #1 (4-byte)*	%	100	-100					FF7190	F32		
+29	(*(const volatile unsigned short*)0xFFFF6ABEUL)	1	A/F Learning #1 (2-byte)**	%	0.048828120000000003	-50					FF6ABE	U16		
+30	(*(const volatile float*)0xFFFF67ACUL)	10000	A/F Sensor #1 (4-byte)*	estimated AFR	14.699999999999999	0					FF67AC	F32		
+31	(*(const volatile unsigned char*)0xFFFF7B91UL)	1	Knock Sum Cylinder 1*	count	1	0					FF7B91	U8		
+32	(*(const volatile float*)0xFFFF7C3CUL)	100	Knock Correction Advance Max Primary*	degrees	1	0					FF7C3C	F32		
+33	(*(const volatile float*)0xFFFF5F00UL)	10	Target Boost Relative (4-byte)*	psi relative	0.01933677	0					FF5F00	F32		
+34	(*(const volatile float*)0xFFFF7278UL)	10000	Closed Loop Fueling Target (4-byte)*	estimated AFR	14.699999999999999	0					FF7278	F32		
+35	pRamVariables.VolumetricEfficiency	10000	MerpMod SD Volumetric Efficiency	VE	1	0					FFA860	F32		
+36	pRamVariables.AtmosphericCompensation	10000	MerpMod SD Atmospheric Compensation	multiplier	1	0					FFA86C	F32		
+37	pRamVariables.SDMafBlendRatio	10000	MerpMod SD Blending Ratio	ratio	1	0					FFA874	F32		
+38	pRamVariables.SDMafFromBlend	50	MerpMod SD Airflow Blending	g/s	1	0					FFA878	F32		
+39	pRamVariables.MafFromSensor	50	MerpMod SD Airflow Maf Sensor	g/s	1	0					FFA868	F32		
+40	pRamVariables.SdIatComp	10000	MerpMod SD Intake Air Temp Compensation	rawdata	1	0					FFA87C	F32		
+41	pRamVariables.SdEctComp	10000	MerpMod SD Engine Coolant Temp Compensation	rawdata	1	0					FFA880	F32		
+42	pRamVariables.TGVLeftVolts	1000	MerpMod TGV Volts Left	rawdata	1	0					FFA828	F32		
+43	pRamVariables.TGVRightVolts	1000	MerpMod TGV Volts Right	rawdata	1	0					FFA82C	F32		
+44	pRamVariables.FuelPressure	100	Merpmod Fuel Pressure	rawdata	1	0					FFA834	F32		
+45	pRamVariables.RearO2Volts	1000	Merpmod Rear O2 Voltage	rawdata	1	0					FFA83C	F32		
+46	pRamVariables.InjectorDutyCycle	100	Merpmod Injector Duty Cycle	rawdata	1	0					FFA854	F32		
+47	pRamVariables.PolfTarget	10000	MerpMod Primary Open Loop Fueling Target	rawdata	1	0					FFA910	F32		
+48	pRamVariables.PolfOutput	10000	MerpMod Primary Open Loop Fueling Output	rawdata	1	0					FFA914	F32		
+49	pRamVariables.BaseTiming	100	MerpMod Base Timing	rawdata	1	0					FFA8E0	F32		
+50	pRamVariables.FinalTiming	100	MerpMod Final Timing	rawdata	1	0					FFA8E4	F32		
+51	pRamVariables.TimingOutput	100	MerpMod Timing Output	rawdata	1	0					FFA8E8	F32		
+52	pRamVariables.PGWGInitialComp	10000	MerpMod PGWG Initial Compensation	rawdata	1	0					FFA930	F32		
+53	pRamVariables.PGWGMaxComp	10000	MerpMod PGWG Max Compensation	rawdata	1	0					FFA934	F32		
+54	pRamVariables.PGTBComp	10000	MerpMod PGTB Compensation	rawdata	1	0					FFA938	F32		
+55	pRamVariables.WGDCMaxTarget	100	MerpMod Max WGDC Per Gear Target	rawdata	1	0					FFA944	F32		
+56	pRamVariables.WGDCMaxOutput	100	MerpMod Max WGDC Per Gear Output	rawdata	1	0					FFA948	F32		
+57	pRamVariables.WGDCInitialTarget	100	MerpMod Initial WGDC Per Gear Target	rawdata	1	0					FFA93C	F32		
+58	pRamVariables.WGDCInitialOutput	100	MerpMod Initial WGDC Per Gear Output	rawdata	1	0					FFA940	F32		
+59	pRamVariables.TargetBoostTarget	10	MerpMod Target Boost Target	rawdata	1	0					FFA928	F32		
+60	pRamVariables.TargetBoostOutput	10	MerpMod Target Boost Output	rawdata	1	0					FFA92C	F32		
+61	(*(const volatile unsigned char*)0xFFFF7B92UL)	1	Knock Sum Cylinder 2*	count	1	0					FF7B92	U8		
+62	(*(const volatile unsigned char*)0xFFFF7B93UL)	1	Knock Sum Cylinder 3*	count	1	0					FF7B93	U8		
+63	(*(const volatile unsigned char*)0xFFFF7B94UL)	1	Knock Sum Cylinder 4*	count	1	0					FF7B94	U8		

@@ -6,7 +6,18 @@ import zlib
 from pathlib import Path
 
 # Channels and catalog key of each reviewed push_v2.tsv.
-PINNED = {'A2TB000N': (60, '5FAB1BD5'), 'A2UI001L': (60, 'D16AFA24')}
+PINNED = {'A2TB000N': (60, '5FAB1BD5'), 'A2UI001L': (60, 'D16AFA24'),
+          'A2UG002T': (60, '0913BFD7'),
+          'A8DK100H': (60, 'C0F61646'),
+          'AZ1E400C': (60, '34D299D3'),
+          'AZ1G101M': (63, 'ED69ABE1'),
+          'AZ1G101N': (63, 'B139AF6A'),
+          'AZ1G202G': (63, 'BB7B365F'),
+          'AZ1G301F': (63, '5E748809'),
+          'AZ1G701V': (63, '9685959B'),
+          'AZ1G900C': (63, '06B0226E'),
+          'AZ1J500G': (63, '5D22311D'),
+          'AZ1N100M': (63, '0BFED660')}
 # A2TB000N with the knock slot recorder: push_v2.tsv plus push_v2_knock.tsv.
 KNOCK = (64, '3EDD62F0')
 root = Path(__file__).resolve().parent.parent

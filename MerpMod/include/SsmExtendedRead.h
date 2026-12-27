@@ -48,7 +48,15 @@
 #endif
 
 /* Everything the feature adds to flash goes here; see LinkerScript.txt. */
+/* A target whose flash is not blank at 0xD7500 defines SSMXR_ROM_START and places
+   section SsmExtendedReadLocal there in its own linker script. */
+#ifdef SSMXR_ROM_START
+#define SSMXR_CODE __attribute__ ((section ("SsmExtendedReadLocal"),aligned(4)))
+#define SsmExtendedReadFirst SsmExtendedReadLocalFirst
+#define SsmExtendedReadLast SsmExtendedReadLocalLast
+#else
 #define SSMXR_CODE __attribute__ ((section ("SsmExtendedRead"),aligned(4)))
+#endif
 
 void SsmExtendedRead(unsigned long lengthArg) SSMXR_CODE;
 

@@ -30,12 +30,45 @@
 #define POLF_HACKS 1
 #define PGWG_HACKS 1
 #define INJECTOR_HACKS 1
-#define E85_HACKS 0
+#define E85_HACKS 1
 #define AVCS_HACKS 0
 #define CAN_HACKS 1
-#define RAM_PERSIST 0
 #define DYN_RAMTUNING 1
 #define RAM_HOLE_SCANNER 0
+
+// SSM A8 extended read, B7 RAM write, dynamic push v2 and RAM persistence have not
+// been confirmed on hardware for this ROM. The A8 read is on by default; the others are built only
+// for the offline qualification profile (SSM_PORT_TEST_BUILD=1). -D on the command line overrides.
+#define SSM_B7_TARGET_VALIDATED 0
+#ifndef SSM_PORT_TEST_BUILD
+#define SSM_PORT_TEST_BUILD 0
+#endif
+#ifndef SSM_EXTENDED_READ
+#define SSM_EXTENDED_READ 1
+#endif
+#ifndef SSM_B7_WRITE
+#if SSM_PORT_TEST_BUILD
+#define SSM_B7_WRITE 1
+#else
+#define SSM_B7_WRITE 0
+#endif
+#endif
+// Uses H-CAN mailboxes 29/30 (IDs 0x642 request / 0x643 data).
+#ifndef RLIVETUNER_DYNAMIC_PUSH
+#if SSM_PORT_TEST_BUILD
+#define RLIVETUNER_DYNAMIC_PUSH 1
+#else
+#define RLIVETUNER_DYNAMIC_PUSH 0
+#endif
+#endif
+// Preserve the reserved live-tuning region across soft reset.
+#ifndef RAM_PERSIST
+#if SSM_PORT_TEST_BUILD
+#define RAM_PERSIST 1
+#else
+#define RAM_PERSIST 0
+#endif
+#endif
 
 #define EXPECTED_MAF_SENSOR 4.002399f
 #define EXPECTED_MAF_SD 3.73053f
@@ -47,8 +80,11 @@
 #define dCalId (0x00002004)
 #define dEcuId (0x000D4C4C)
 #define dRomHoleStart (0x000E1400)
+// The stock application uses nothing from A840 up; its last object is the byte at A820.
+// Boot code uses [B4E0,B800) for received messages, and its stack starts at BFA0
+// (seen down to BF20 on A2UI001L), so the end stays below the stack.
 #define pRamHoleStart (0xFFFFA840)
-#define pRamHoleEnd (0xFFFFBF4F)
+#define pRamHoleEnd (0xFFFFBEFF)
 #define sPull2DFloat (0x000BE804)
 #define sPull3DFloat (0x000BE8B8)
 
@@ -214,7 +250,8 @@
 #define TestModeBitMask ((unsigned char)0x01)
 #define pDefogFlags ((unsigned char*)0xFFFF67B7)
 #define DefogBitMask ((unsigned char)0x01)
-#define pSSMResetByte ((unsigned char*)0xFFFF2D8E)
+// High byte of the stock SSM reset word (0xAA55 = armed, 0x4055 = reset request).
+#define pSSMResetByte ((unsigned char*)0xFFFF2FB6)
 
 /////////////////////
 // NonSpecific Engine params
@@ -233,11 +270,15 @@
 #define pInjectorPulseWidth ((float*)0xFFFF783C)
 #define pInjectorLatency ((float*)0xFFFF6F44)
 #define pIntakeAirTemp ((float*)0xFFFF4124)
+// Processed temperatures used by the stock control code, not aliases of the raw sensor floats.
+#define pIntakeChargeTemp ((float*)0xFFFF654C)
+#define pEngineCoolantTemperature ((float*)0xFFFF6540)
 #define pMassAirFlow ((float*)0xFFFF40B4)
 #define pMafSensorVoltage ((short*)0xFFFF4046)
 #define pEngineLoad ((float*)0xFFFF65D4)
 #define pReqTorque ((float*)0xFFFF7FA4)
-#define pThrottlePlate ((float*)0xFFFF64C4)
+// Final value. 0xFFFF64C4 is the raw one, before the sensor fault fallback.
+#define pThrottlePlate ((float*)0xFFFF64CC)
 #define pCurrentGear ((unsigned char*)0xFFFF69FD)
 #define pAf1Res ((float*)0xFFFF40C8)
 
@@ -273,3 +314,25 @@
 #define hPull2DFloatRamInjectEnd (0x000BE834)
 #define hPull3DFloatRamInjectStart (0x000BE8C0)
 #define hPull3DFloatRamInjectEnd (0x000BE8E4)
+
+/////////////////////
+// SSM B7 RAM write
+/////////////////////
+
+#define SSM_B7_ROM_START 0x000D7900
+#define SSM_B7_ROM_LIMIT 0x000D7A14
+#define SSM_B7_DISPATCH_PTR 0x0007A61C
+#define SSM_B7_ORIGINAL_HANDLER 0x000792DC
+#define SSM_B7_RAM_START 0xFFFF3000
+#define SSM_B7_RAM_END 0xFFFFBFFF
+#define SSM_B7_RX_STAGING 0xFFFFA1F2
+#define SSM_B7_TX_BUFFER 0xFFFFA2EF
+#define SSM_B7_TX_COUNT 0xFFFFA344
+// Linked dynamic registry (hole start + 0x174) to hole end + 1. The gate checks the ELF.
+#define SSM_B7_WINDOW_START 0x00FFA9B4
+#define SSM_B7_WINDOW_END 0x00FFBF00
+#define SSM_B7_RECV 0x0007BA82
+#define SSM_B7_SEND 0x0007BA1E
+#define SSM_B7_NRC 0x0007767E
+#define SSM_B7_FINAL 0x0007B4EE
+#define SSM_B7_TRAILER 0x0007A538
