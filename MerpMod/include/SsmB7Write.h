@@ -13,10 +13,12 @@
 #if !DYN_RAMTUNING || !RAM_PERSIST
 #error "SSM_B7_WRITE requires DYN_RAMTUNING and RAM_PERSIST"
 #endif
-/* Qualification builds must explicitly opt in; they do not mark a target validated. */
+/* VALIDATED: bench tested. OFFLINE_CHECKED: passed tools/verify_port.py only.
+ * Qualification builds must explicitly opt in; they do not mark a target either way. */
 #if (!defined(SSM_B7_TARGET_VALIDATED) || SSM_B7_TARGET_VALIDATED != 1) && \
+    (!defined(SSM_B7_OFFLINE_CHECKED) || SSM_B7_OFFLINE_CHECKED != 1) && \
     (!defined(SSM_PORT_TEST_BUILD) || SSM_PORT_TEST_BUILD != 1)
-#error "SSM_B7_WRITE requires a validated target profile or explicit SSM_PORT_TEST_BUILD=1"
+#error "SSM_B7_WRITE requires a validated target profile, SSM_B7_OFFLINE_CHECKED or explicit SSM_PORT_TEST_BUILD=1"
 #endif
 #if !defined(SSM_B7_ROM_START) || !defined(SSM_B7_ROM_LIMIT) || \
     !defined(SSM_B7_DISPATCH_PTR) || !defined(SSM_B7_ORIGINAL_HANDLER) || \

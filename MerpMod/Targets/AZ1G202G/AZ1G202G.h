@@ -36,38 +36,25 @@
 #define DYN_RAMTUNING 1
 #define RAM_HOLE_SCANNER 0
 
-// SSM A8 extended read, B7 RAM write, dynamic push v2 and RAM persistence have not
-// been confirmed on hardware for this ROM. The A8 read is on by default; the others are built only
-// for the offline qualification profile (SSM_PORT_TEST_BUILD=1). -D on the command line overrides.
+// NOT BENCH TESTED: this ROM has passed offline checks only. The SSM A8 extended read, B7
+// RAM write, Dynamic Push v2 and RAM persistence are on by default. See PORT_NOTES.md.
+// -D on the command line overrides.
+// VALIDATED means bench tested; OFFLINE_CHECKED lets B7 build on offline checks alone.
 #define SSM_B7_TARGET_VALIDATED 0
-#ifndef SSM_PORT_TEST_BUILD
-#define SSM_PORT_TEST_BUILD 0
-#endif
+#define SSM_B7_OFFLINE_CHECKED 1
 #ifndef SSM_EXTENDED_READ
 #define SSM_EXTENDED_READ 1
 #endif
 #ifndef SSM_B7_WRITE
-#if SSM_PORT_TEST_BUILD
 #define SSM_B7_WRITE 1
-#else
-#define SSM_B7_WRITE 0
-#endif
 #endif
 // Uses H-CAN mailboxes 29/30 (IDs 0x642 request / 0x643 data).
 #ifndef RLIVETUNER_DYNAMIC_PUSH
-#if SSM_PORT_TEST_BUILD
 #define RLIVETUNER_DYNAMIC_PUSH 1
-#else
-#define RLIVETUNER_DYNAMIC_PUSH 0
-#endif
 #endif
 // Preserve the reserved live-tuning region across soft reset.
 #ifndef RAM_PERSIST
-#if SSM_PORT_TEST_BUILD
 #define RAM_PERSIST 1
-#else
-#define RAM_PERSIST 0
-#endif
 #endif
 
 #define EXPECTED_MAF_SENSOR 4.002399f

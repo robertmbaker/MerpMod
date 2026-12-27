@@ -1,8 +1,8 @@
 # A2UG002T port notes
 
 Reference: A2UI001L. Status: offline checks only, **not bench tested**. `SSM_B7_TARGET_VALIDATED` is 0.
-The A8 extended read is on by default (`SSM_EXTENDED_READ_OVERRIDE=0` leaves it out). B7 write, push v2 and
-`RAM_PERSIST` need `SSM_PORT_TEST_BUILD=1`; without it their code, hooks and records are absent.
+The A8 extended read, B7 write, push v2 and `RAM_PERSIST` are on by default, on offline checks alone.
+`SSM_EXTENDED_READ_OVERRIDE=0` and `SSM_B7_WRITE_OVERRIDE=0` leave out A8 and B7; the target header sets the other two.
 
 "Lockstep" below means the A2UI001L function and the A2UG002T function have the same instructions
 and differ only in literal addresses. "Votes" are matching code sites found by `tools/xmap.py`.

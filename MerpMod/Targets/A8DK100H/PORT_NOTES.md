@@ -1,8 +1,8 @@
 # A8DK100H port notes
 
 Status: offline checks only, **not bench tested**. `SSM_B7_TARGET_VALIDATED` is 0.
-The A8 extended read is on by default (`SSM_EXTENDED_READ_OVERRIDE=0` leaves it out). B7 write, push v2 and
-`RAM_PERSIST` need `SSM_PORT_TEST_BUILD=1`; without it their code, hooks and records are absent.
+The A8 extended read, B7 write, push v2 and `RAM_PERSIST` are on by default, on offline checks alone.
+`SSM_EXTENDED_READ_OVERRIDE=0` and `SSM_B7_WRITE_OVERRIDE=0` leave out A8 and B7; the target header sets the other two.
 
 References: A2UI001L for SSM, CAN and boot code; A8DH200V for application code (nearer relative).
 "Lockstep" means both functions have the same instructions and differ only in literal addresses. "Votes"
@@ -168,7 +168,7 @@ an `fmov.s` store in the delay slot; C92E8 is byte data inside the POLF map. Non
 The GNUSH 2.23 linker sometimes stops with "assertion fail ... elf32-sh.c:7371" while writing the qualification
 ELF (the mot is already written and correct; the script returns 1). It depends on the size of the process
 environment, not on the port: the same objects link when any extra variable is set, for example
-`LDPAD=x SSM_PORT_TEST_BUILD=1 bash tools/build_native.sh ...`. Every successful run gave the same mot and ELF.
+`LDPAD=x bash tools/build_native.sh ...`. Every successful run gave the same mot and ELF.
 
 ## Unresolved
 - Nothing has run on an ECU.

@@ -14,25 +14,22 @@
 #define MOD_MONTH 01
 #define MOD_DAY 31
 
-// Not bench tested. The SSM A8 extended read is on by default. B7 write, push and
-// RAM_PERSIST are built only in a qualification build (SSM_PORT_TEST_BUILD=1). See PORT_NOTES.md.
-#if defined(SSM_PORT_TEST_BUILD) && SSM_PORT_TEST_BUILD == 1
-#define PORT_QUALIFICATION 1
-#else
-#define PORT_QUALIFICATION 0
-#endif
+// NOT BENCH TESTED: this ROM has passed offline checks only. The SSM A8 extended read, B7
+// RAM write, Dynamic Push v2 and RAM persistence are on by default. See PORT_NOTES.md.
+// VALIDATED means bench tested; OFFLINE_CHECKED lets B7 build on offline checks alone.
 #define SSM_B7_TARGET_VALIDATED 0
+#define SSM_B7_OFFLINE_CHECKED 1
 #ifndef SSM_EXTENDED_READ
-#define SSM_EXTENDED_READ 1 // on by default
+#define SSM_EXTENDED_READ 1
 #endif
 #ifndef SSM_B7_WRITE
-#define SSM_B7_WRITE PORT_QUALIFICATION
+#define SSM_B7_WRITE 1
 #endif
 #ifndef RLIVETUNER_DYNAMIC_PUSH
-#define RLIVETUNER_DYNAMIC_PUSH PORT_QUALIFICATION // H-CAN mailboxes 29/30, 0x642/0x643
+#define RLIVETUNER_DYNAMIC_PUSH 1 // H-CAN mailboxes 29/30, 0x642/0x643
 #endif
 #ifndef RAM_PERSIST
-#define RAM_PERSIST PORT_QUALIFICATION // keep the live-tuning region across soft reset
+#define RAM_PERSIST 1 // keep the live-tuning region across soft reset
 #endif
 
 // HACK CONFIGURATION

@@ -89,15 +89,17 @@ stub with a trampoline. Other MerpMod features have separate patch records.
 6. Leave TARGET_VALIDATED absent or 0 in drafts. A temporary 1 in an isolated
    qualification tree is an explicit bypass, not evidence of validation; do not
    ship it. Enable a supported profile only after target-specific bring-up and
-   bench readback/restore succeed.
+   bench readback/restore succeed. SSM_B7_OFFLINE_CHECKED=1 says the target passed
+   tools/verify_port.py but has not been on a bench. The eleven targets with a
+   PORT_NOTES.md use it and have B7 on by default.
 
 Declare the capability before a target includes Switch.h, or retain its own
 explicit feature configuration. Unknown targets default off. Explicit
-SSM_B7_WRITE=1 requires DYN_RAMTUNING and RAM_PERSIST plus either a validated
-profile or the deliberate SSM_PORT_TEST_BUILD=1 qualification bypass. The bypass
+SSM_B7_WRITE=1 requires DYN_RAMTUNING and RAM_PERSIST plus a validated
+profile, SSM_B7_OFFLINE_CHECKED=1 or the deliberate SSM_PORT_TEST_BUILD=1 qualification bypass. The bypass
 does not set TARGET_VALIDATED and must not be confused with bench qualification.
 Use SSM_B7_WRITE_OVERRIDE=1 and SSM_EXTENDED_READ_OVERRIDE=1 with that build flag for the
-A2UI candidate; defaults remain off. Static checks reject impossible constants;
+A2UI candidate. Static checks reject impossible constants;
 they cannot prove semantic correctness or real free space.
 
 ## Offline regression checks

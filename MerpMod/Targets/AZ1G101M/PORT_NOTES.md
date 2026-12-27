@@ -90,8 +90,8 @@ AZ1G101N. No 0x642/0x643 in them. Unproven: whether another module on the car us
 
 ## Default build
 
-The A8 extended read is on by default (`SSM_EXTENDED_READ_OVERRIDE=0` leaves it out). B7 write, push v2 and
-`RAM_PERSIST` need `SSM_PORT_TEST_BUILD=1`; without it their code, hooks and records are absent. The old linker sometimes stops with "BFD assertion fail elf32-sh.c:7371" while
+The A8 extended read, B7 write, push v2 and `RAM_PERSIST` are on by default, on offline checks alone.
+`SSM_EXTENDED_READ_OVERRIDE=0` and `SSM_B7_WRITE_OVERRIDE=0` leave out A8 and B7; the target header sets the other two. The old linker sometimes stops with "BFD assertion fail elf32-sh.c:7371" while
 writing the ELF. The sources are not the cause: the same tree failed in one shell and linked in every try once
 the toolchain `bin` directory was already on PATH.
 

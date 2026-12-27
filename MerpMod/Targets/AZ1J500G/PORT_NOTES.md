@@ -126,8 +126,8 @@ against the linked layout.
 
 ## Builds
 
-The A8 extended read is on by default (`SSM_EXTENDED_READ_OVERRIDE=0` leaves it out). B7 write, push v2 and
-`RAM_PERSIST` need `SSM_PORT_TEST_BUILD=1`; without it their code, hooks and records are absent. The CEL hook stays disabled in `Metadata.c`.
+The A8 extended read, B7 write, push v2 and `RAM_PERSIST` are on by default, on offline checks alone.
+`SSM_EXTENDED_READ_OVERRIDE=0` and `SSM_B7_WRITE_OVERRIDE=0` leave out A8 and B7; the target header sets the other two. The CEL hook stays disabled in `Metadata.c`.
 `AZ1J500GConfig.h` was merged into the header and removed.
 
 ## Flex fuel (2026-12-27)

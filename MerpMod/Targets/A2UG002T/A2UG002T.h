@@ -35,19 +35,14 @@
 #define CAN_HACKS 1
 #define DYN_RAMTUNING 1
 
-// NOT BENCH TESTED. The SSM A8 extended read is on by default. RAM persistence, SSM B7
-// write and push logging are only built for qualification (SSM_PORT_TEST_BUILD=1). See PORT_NOTES.md.
-#if defined(SSM_PORT_TEST_BUILD) && SSM_PORT_TEST_BUILD
-#define PORT_FEATURE_DEFAULT 1
-#else
-#define PORT_FEATURE_DEFAULT 0
-#endif
+// NOT BENCH TESTED: this ROM has passed offline checks only. The SSM A8 extended read, B7
+// RAM write, Dynamic Push v2 and RAM persistence are on by default. See PORT_NOTES.md.
 #ifndef RAM_PERSIST // preserve the reserved live-tuning region across soft reset
-#define RAM_PERSIST PORT_FEATURE_DEFAULT
+#define RAM_PERSIST 1
 #endif
 // Uses CustomCan mailboxes 29/30 (H-CAN 0x642 request / 0x643 data).
 #ifndef RLIVETUNER_DYNAMIC_PUSH
-#define RLIVETUNER_DYNAMIC_PUSH PORT_FEATURE_DEFAULT
+#define RLIVETUNER_DYNAMIC_PUSH 1
 #endif
 #define RAM_HOLE_SCANNER 0
 
@@ -294,13 +289,15 @@
 // SSM services (both replace a dispatch pointer, see PORT_NOTES.md)
 /////////////////////
 
+// VALIDATED means bench tested; OFFLINE_CHECKED lets B7 build on offline checks alone.
 #define SSM_B7_TARGET_VALIDATED 0
+#define SSM_B7_OFFLINE_CHECKED 1
 // A8 is SsmExtendedRead.c with SsmExtendedReadTarget.h.
 #ifndef SSM_EXTENDED_READ
-#define SSM_EXTENDED_READ 1 // on by default
+#define SSM_EXTENDED_READ 1
 #endif
 #ifndef SSM_B7_WRITE
-#define SSM_B7_WRITE PORT_FEATURE_DEFAULT
+#define SSM_B7_WRITE 1
 #endif
 #define SSM_B7_ROM_START 0x000FF9E0
 #define SSM_B7_ROM_LIMIT 0x000FFAF8

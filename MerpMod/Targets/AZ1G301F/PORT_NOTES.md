@@ -134,8 +134,8 @@ Names, scales and units are copied from G. Ids 1 and 4 are SSM parameters 00000E
 
 ## Builds
 
-The A8 extended read is on by default (`SSM_EXTENDED_READ_OVERRIDE=0` leaves it out). B7 write, push v2 and
-`RAM_PERSIST` need `SSM_PORT_TEST_BUILD=1`; without it their code, hooks and records are absent.
+The A8 extended read, B7 write, push v2 and `RAM_PERSIST` are on by default, on offline checks alone.
+`SSM_EXTENDED_READ_OVERRIDE=0` and `SSM_B7_WRITE_OVERRIDE=0` leave out A8 and B7; the target header sets the other two.
 
 ## Flex fuel (2026-12-27)
 
