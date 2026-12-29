@@ -67,7 +67,7 @@ _Pull3DFloatRamPatch:
     jsr     @r5
     mov.w   @(0,r4), r0
 
-    tst     r5, r5
+    tst     r6, r6              ! table type: 0 = float, which has no gradient/offset
     bt/s    _Pull3DFloatRamPatchExit
     fmov    fr2, fr1
 
@@ -169,11 +169,12 @@ _Pull3DFloatDynExit:
 !   - r3 should contain the Y index (untouched in routine)
 !   - r4 should contain the table definition address (untouched in routine)
 !   - r5 should contain the address to subroutine corresponding to the table datatype (determine here)
-    mov     #0x10, r5
-    add     r4, r5
-    mov.b   @r5, r0
-    rts
+!   - r6 should contain the table datatype (determine here), the caller skips scaling for float tables
+    mov     #0x10, r0
+    mov.b   @(r0, r4), r0
     mov.l   @(r0, r6), r5
+    rts
+    mov     r0, r6
 
 ! B7 writer configuration/code is included after the generated C constants.
 

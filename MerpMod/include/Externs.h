@@ -45,6 +45,7 @@ void ClearRamVariables()	ROMCODE;
 void PopulateRamVariables()	ROMCODE;
 void ResetRamVariables() ROMCODE;
 void InitRamVariables() ROMCODE;
+void RamCheckUpdate() ROMCODE;
 
 void EcuHacksMain() ROMCODE;
 void RevLimHook() ROMCODE;
@@ -88,6 +89,10 @@ float Pull2DRamHookStartupEnrich3(TwoDTable *table, float xLookup) ROMCODE;
 #endif
 
 float Pull3DRamHook(ThreeDTable *table, float xLookup, float yLookup) ROMCODE;
+#if TIMING_HACKS && defined(TIMING_KEEP_OEM_TABLES)
+float Pull3DTimingHook(ThreeDTable *table, float xLookup, float yLookup) ROMCODE;
+float Pull3DTargetBoostHook(ThreeDTable* table, float xLookup, float yLookup) ROMCODE;
+#endif
 float Pull3DRamHookStartupEnrich1(ThreeDTable *table, float xLookup, float yLookup) ROMCODE;
 float Pull2DRamHookIntakeTempCompensation(TwoDTable *table, float xLookup) ROMCODE;
 float Pull3DHookReqTorque(ThreeDTable* table, float xLookup, float yLookup) ROMCODE;

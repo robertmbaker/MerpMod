@@ -47,6 +47,107 @@ void RevLimCode()
 			pRamVariables.LCEngaged = 0;
 }
 
+#elif defined(REVLIM_CLUTCH_SPEED_LIMITS)
+
+// The limits follow the clutch switch and vehicle speed only, evaluated every time:
+//   clutch out                                        : redline
+//   clutch in, speed <= LaunchControlSpeedMax         : launch control
+//   clutch in, faster than that                       : flat foot shift
+// The throttle, speed and RPM thresholds still apply; set them far below 0 to remove them.
+// Comparisons are written so that an invalid (NaN) speed, throttle or RPM gives the lower limit
+// and a fuel cut, as in the stock limiter.
+// Brake and clutch press timing do not matter. A clutch limit is only used if neither of its
+// values is above the redline values. Fuel comes back below the resume RPM; for the redline
+// only if manifold pressure is also below the stock limit for that (dRevLimResumeMap).
+#if VIN_HACKS || SPARK_HACKS
+#error "REVLIM_CLUTCH_SPEED_LIMITS supports neither VIN_HACKS nor SPARK_HACKS"
+#endif
+
+#ifndef pRevLimVehicleSpeed
+#define pRevLimVehicleSpeed pVehicleSpeed
+#endif
+
+void RevLimReset()
+{
+	pRamVariables.RevLimCut = pRamVariables.RedLineCut;
+	pRamVariables.RevLimResume = pRamVariables.RedLineCut - HighPass(pRamVariables.RedLineHyst,0.0f);
+	pRamVariables.FFSEngaged = 0;
+	pRamVariables.LCEngaged = 0;
+}
+
+void RevLimCode()
+{
+	float rpm = *pEngineSpeed;
+	float cut = pRamVariables.RedLineCut;
+	float resume = cut - HighPass(pRamVariables.RedLineHyst,0.0f);
+	unsigned char launch = 0;
+	unsigned char flatFoot = 0;
+
+	#if PROG_MODE
+	if (pRamVariables.ValetMode != ValetModeDisabled)
+	{
+		cut = ValetModeRevLim;
+		resume = cut - HighPass(pRamVariables.RedLineHyst,0.0f);
+	}
+	else
+	#endif
+	if (TestClutchSwitch())
+	{
+		float speed = *pRevLimVehicleSpeed;
+		float clutchCut = 0.0f;
+		float clutchResume = 0.0f;
+
+		if (!(speed > pRamVariables.LaunchControlSpeedMax))
+		{
+			if (!(*pThrottlePlate < LCMinimumThrottle))
+			{
+				launch = 1;
+				clutchCut = pRamVariables.LaunchControlCut;
+				clutchResume = clutchCut - HighPass(pRamVariables.LaunchControlHyst,0.0f);
+			}
+		}
+		else if (pRamVariables.FlatFootShiftMode != FlatFootShiftModeDisabled
+		&& !(speed < pRamVariables.FlatFootShiftSpeedThreshold)
+		&& !(*pThrottlePlate < FFSMinimumThrottle)
+		&& !(rpm < pRamVariables.FlatFootShiftRpmThreshold))
+		{
+			flatFoot = 2;
+			clutchCut = cut - HighPass(pRamVariables.FlatFootShiftStaticDelta,0.0f);
+			clutchResume = clutchCut - HighPass(pRamVariables.FlatFootShiftHyst,0.0f);
+		}
+
+		if (clutchCut > cut || clutchResume > resume)
+		{
+			launch = 0;
+			flatFoot = 0;
+		}
+		else if (launch | flatFoot)
+		{
+			cut = clutchCut;
+			resume = clutchResume;
+		}
+	}
+
+	// Written once, so the timing hack and the logger never see a half updated state.
+	pRamVariables.RevLimCut = cut;
+	pRamVariables.RevLimResume = resume;
+	pRamVariables.LCEngaged = launch;
+	pRamVariables.FFSEngaged = flatFoot;
+
+	if (!(rpm < cut))
+	{
+		*pFlagsRevLim |= RevLimBitMask;
+	}
+	else if (rpm < resume
+	#ifdef dRevLimResumeMap
+	&& ((launch | flatFoot) || *pManifoldAbsolutePressure < *dRevLimResumeMap)
+	#endif
+	)
+	{
+		*pFlagsRevLim &= ~RevLimBitMask;
+	}
+}
+
 #else
 
 void RevLimReset()

@@ -22,9 +22,46 @@ void CallMemoryReset()
 }
 #endif
 
+#ifdef RAM_SETTINGS_CHECK
+void RamSettingsCheckTests()
+{
+	unsigned char *table = (unsigned char*)&pRamVariables.ROMtoRAMArrayOffset;
+	unsigned char i;
+
+	ResetRamVariables();
+	InitRamVariables();
+	Assert(pRamVariables.RedLineCut == DefaultRedLineCut, "Settings check: defaults after a reset");
+
+	//Changed on purpose: kept once a full background pass is done
+	pRamVariables.RedLineCut = DefaultRedLineCut - 100;
+	for (i = 0; i < 30; i++)
+		RamCheckUpdate();
+	InitRamVariables();
+	Assert(pRamVariables.RedLineCut == DefaultRedLineCut - 100, "Settings check: a change is kept");
+
+	//Damaged while off: first and last covered RAM, then a setting
+	*table ^= 0x10;
+	InitRamVariables();
+	Assert(pRamVariables.RedLineCut == DefaultRedLineCut, "Settings check: damaged first table byte");
+	pRamVariables.RedLineCut = DefaultRedLineCut - 100;
+	for (i = 0; i < 30; i++)
+		RamCheckUpdate();
+	*(unsigned char*)pRamHoleEnd ^= 0x01;
+	InitRamVariables();
+	Assert(pRamVariables.RedLineCut == DefaultRedLineCut, "Settings check: damaged last table byte");
+	pRamVariables.MafMode ^= 0x04;
+	InitRamVariables();
+	Assert(pRamVariables.MafMode == DefaultMafMode, "Settings check: damaged setting");
+}
+#endif
+
 void GenericTests() 
 {
 	ResetRamVariables();
+
+#ifdef RAM_SETTINGS_CHECK
+	RamSettingsCheckTests();
+#endif
 
 #if CAN_HACKS
 	CustomCanUnitTests();

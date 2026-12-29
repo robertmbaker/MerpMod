@@ -113,7 +113,7 @@ typedef struct
 
 #if SD_HACKS
 	//MAF/SD params
-	unsigned char SDInitFlag;		//96d
+	unsigned char SDInitFlag;		//96d. Position of the background pass with RAM_SETTINGS_CHECK
 	unsigned char MafMode;
 	unsigned char SDempty;
 	unsigned char sdempty1;
@@ -151,7 +151,11 @@ typedef struct
 	float	LaunchControlSpeedMax;
   	float  	LaunchControlCut;
 	float  	LaunchControlHyst;
+#if defined(RAM_SETTINGS_CHECK) && defined(REVLIM_CLUTCH_SPEED_LIMITS)
+	unsigned long RamCheckRunning; // same place and size as FFSRPM, which that limiter does not use
+#else
  	float  	FFSRPM;
+#endif
 	float 	FlatFootShiftRpmThreshold;
 	float	FlatFootShiftAutoDelta;
 	float	FlatFootShiftStaticDelta;
@@ -210,7 +214,11 @@ typedef struct
 	float	TimingOutput;
 	float 	LCTimingRetard;		//97
 	float 	LCTimingLock;		//97
+#ifdef RAM_SETTINGS_CHECK
+	unsigned long RamCheckSum; // same place and size as LCTimingLockRPM, which nothing uses
+#else
 	float	LCTimingLockRPM;
+#endif
 	float	LCTimingRetardMultiplier;
 	float	SubtractiveKCA;
 	float	MaxSubtractiveKCA;

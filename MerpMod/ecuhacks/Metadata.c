@@ -493,11 +493,15 @@ const MetaReplace POLFHook METADATA =
 		op: OpReplace4Bytes,
 		address: hPullTargetBoost,
 		oldval: sPull3DFloat,
+		#ifdef TARGETBOOST_KEEP_OEM_TABLE
+		newval: (int)Pull3DTargetBoostHook,
+		#else
 		newval: (int)Pull3DRamHook,
+		#endif
 		name: STRI(Target Boost Pull3D Hook)
 	} ;
 
-	#if defined(hTableTargetBoost) && defined(tTargetBoost)
+	#if defined(hTableTargetBoost) && defined(tTargetBoost) && !defined(TARGETBOOST_KEEP_OEM_TABLE)
 	const MetaReplace TargetBoostHookTable METADATA =
 	{
 		op: OpReplace4Bytes,
@@ -587,7 +591,7 @@ const MetaReplace POLFHook METADATA =
 		newval: (int)&(pRamVariables.TimingOutput),
 		name: STRI(Timing Table Hook)
 	};
-#else
+#elif !defined(TIMING_KEEP_OEM_TABLES)
 	const MetaReplace BaseTimingPCruiseTablePatch METADATA =
 	{
 		op: OpReplace4Bytes,
@@ -627,7 +631,11 @@ const MetaReplace POLFHook METADATA =
 		op: OpReplace4Bytes,
 		address: hPull3DTiming,
 		oldval: sPull3DFloat,
+#ifdef TIMING_KEEP_OEM_TABLES
+		newval: (int)Pull3DTimingHook,
+#else
 		newval: (int)Pull3DRamHook,
+#endif
 		name: STRI(Timing Pull3D Hook)
 	};
 

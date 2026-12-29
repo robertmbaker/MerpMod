@@ -43,7 +43,7 @@ The following values are A2TB000N only, not safe defaults for other calibrations
 #define SSM_B7_TX_BUFFER 0xFFFFAA5F
 #define SSM_B7_TX_COUNT 0xFFFFAAB8
 #define SSM_B7_WINDOW_START 0x00FFB124
-#define SSM_B7_WINDOW_END 0x00FFBF90
+#define SSM_B7_WINDOW_END 0x00FFBF00
 #define SSM_B7_RECV 0x00096842
 #define SSM_B7_SEND 0x000967DE
 #define SSM_B7_NRC 0x000929D4

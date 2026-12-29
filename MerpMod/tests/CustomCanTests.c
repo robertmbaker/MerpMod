@@ -69,7 +69,13 @@ void CustomCanUnitTests()
 {
 	PopulateRamVariables();
 	
+#ifdef CUSTOM_CAN_CLEAR_MASK
+	((volatile unsigned short*)(0xFFFFD100 + 0x800*(ccm00.bus&0x01) + 0x20*(ccm00.mailBox&0x1F)))[8] = 0xFFFF;
+#endif
 	CanSetup();	
+#ifdef CUSTOM_CAN_CLEAR_MASK
+	Assert(((volatile unsigned short*)(0xFFFFD100 + 0x800*(ccm00.bus&0x01) + 0x20*(ccm00.mailBox&0x1F)))[8] == 0, "Ethanol mailbox filter mask is not cleared");
+#endif
 	//Test to make sure CanSetup puts the right info into the Mailboxes
 	Assert(getMailBoxId(ccm00.mailBox, ccm00.bus) == ccm00.id, "CAN ID 0 is not set Correctly");
 	Assert(getMailBoxId(ccm01.mailBox, ccm01.bus) == ccm01.id, "CAN ID 1 is not set Correctly");
@@ -79,8 +85,10 @@ void CustomCanUnitTests()
 	Assert(getMailBoxId(ccm05.mailBox, ccm05.bus) == ccm05.id, "CAN ID 5 is not set Correctly");
 	Assert(getMailBoxId(ccm06.mailBox, ccm06.bus) == ccm06.id, "CAN ID 6 is not set Correctly");
 	Assert(getMailBoxId(ccm07.mailBox, ccm07.bus) == ccm07.id, "CAN ID 7 is not set Correctly");
+#ifndef CUSTOM_CAN_BROADCAST_OFF
 	Assert(getMailBoxId(ccm08.mailBox, ccm08.bus) == ccm08.id, "CAN ID 8 is not set Correctly");
 	Assert(getMailBoxId(ccm09.mailBox, ccm09.bus) == ccm09.id, "CAN ID 9 is not set Correctly");
+#endif
 	Assert(getMailBoxId(ccm10.mailBox, ccm10.bus) == ccm10.id, "CAN ID 10 is not set Correctly");
 	Assert(getMailBoxId(ccm11.mailBox, ccm11.bus) == ccm11.id, "CAN ID 11 is not set Correctly");
 	

@@ -57,6 +57,10 @@ RamVariables pRamVariables __attribute__ ((section ("RamHole")));
 void EcuHacksMain() //Constant Hz main routine, hooked into wgdc lookup
 {	
 	
+#ifdef RAM_SETTINGS_CHECK
+	RamCheckUpdate();
+#endif
+
 #if REVLIM_TEST
 	RevLimCode();
 
@@ -91,7 +95,9 @@ void EcuHacksMain() //Constant Hz main routine, hooked into wgdc lookup
 	UpdateFailSafes();
 #endif
 
-#if TIMING_HACKS
+// TimingHack and POLFHack end by running the stock routine, which keeps state between runs
+// (smoothing). Where both have their own hook, calling them here too runs it twice.
+#if TIMING_HACKS && !defined(TIMING_POLF_OWN_HOOKS_ONLY)
 	TimingHack();
 #endif
 
@@ -100,7 +106,9 @@ void EcuHacksMain() //Constant Hz main routine, hooked into wgdc lookup
 #endif
 
 #if POLF_HACKS && !POLF_MAIN_HOOK
+	#ifndef TIMING_POLF_OWN_HOOKS_ONLY
 	POLFHack();
+	#endif
 #elif BOOST_HACKS && !WGDC_MAIN_HOOK
 	WGDCHack();
 #endif

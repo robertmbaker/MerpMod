@@ -360,6 +360,54 @@ def ram_hole():
     return "stock words inside hole, justify each in notes: " + (", ".join(f"{h:X}" for h in hits) or "none")
 
 
+def boot_stack():
+    """The boot code runs at every reset, before the MerpMod initializer, with its own stack near the end
+    of RAM. Run it from the reset vector and make sure it writes nothing inside the MerpMod RAM."""
+    start, end = sym["_pRamVariables"], MP["WINDOW_END"] | 0xFF000000
+
+    class Mem:
+        def __init__(self):
+            self.ram, self.seen, self.reads, self.low = {}, {}, 0, 1 << 32
+
+        def fetch(self, x):
+            return rom[x] << 8 | rom[x + 1]
+
+        def read(self, x, n):
+            if x + n <= len(rom):
+                return int.from_bytes(rom[x:x + n], "big")
+            v = int.from_bytes(bytes(self.ram.get(x + i, 0) for i in range(n)), "big")
+            if not 0xFFFF0000 <= x < 0xFFFFC000:  # peripheral: a flag polled for long enough changes
+                self.reads += 1
+                if self.reads >> 6 & 1 and self.seen[c.pc] > 40:
+                    v ^= (1 << 8 * n) - 1
+            return v
+
+        def write(self, x, n, v):
+            if start < x + n and x < 0xFFFFC000:
+                self.low = min(self.low, x)
+            for i, b in enumerate(v.to_bytes(n, "big")):
+                self.ram[x + i] = b
+
+    low = []
+    for warm in (0, 1):  # without and with the marker that RAM kept its contents
+        m = Mem()
+        c = Cpu(m)
+        c.pc, c.r[15] = u32(rom, 0), u32(rom, 4)
+        if warm:
+            for i, b in enumerate(b"\x5A\xA5\xA5\x5A"):
+                m.ram[0xFFFFBFFC + i] = b
+        for _ in range(400000):
+            if c.pc >= 0x2000:
+                break
+            m.seen[c.pc] = m.seen.get(c.pc, 0) + 1
+            c.step()
+        else:
+            return "REVIEW boot code not followed to the application, check its stack by hand"
+        low.append(m.low)
+    assert min(low) >= end, f"boot code writes down to {min(low):X}, inside the MerpMod RAM that ends at {end - 1:X}"
+    return f"boot code writes down to {min(low):X}, MerpMod RAM ends at {end - 1:X}"
+
+
 patched = None
 check("stock SSM table and helper addresses", stock_table)
 if check("patch applies to stock ROM and reverts", patches):
@@ -371,6 +419,7 @@ check("rev limiter", rev_limiter)
 check("CAN mailboxes", mailboxes)
 check("CAN setup executes from the patched image", can_setup)
 check("RAM hole", ram_hole)
+check("boot code stack", boot_stack)
 r = subprocess.run([sys.executable, str(ROOT / "tools/ssm_extended_read/check_image.py"), "--target", a.target,
                     "--rom", a.rom, "--mot", a.mot], capture_output=True, text=True)
 out = r.stdout.strip().splitlines()

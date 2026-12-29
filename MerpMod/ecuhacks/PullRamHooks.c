@@ -37,6 +37,28 @@ float Pull3DRamHook(ThreeDTable *table, float xLookup, float yLookup)
     }
 }
 
+#if TIMING_HACKS && defined(TIMING_KEEP_OEM_TABLES)
+// The OEM routine reads four base timing tables (primary and reference, cruise and
+// non-cruise) and blends them. Keep those lookups unless the timing hack is on.
+float Pull3DTimingHook(ThreeDTable *table, float xLookup, float yLookup)
+{
+    if(pRamVariables.TimingHackEnabled == HackEnabled)
+        return pRamVariables.TimingOutput;
+    return Pull3DHooked(table, xLookup, yLookup);
+}
+#endif
+
+#if BOOST_HACKS && defined(TARGETBOOST_KEEP_OEM_TABLE)
+// The stock target boost routine runs before WGDCHack, so TargetBoostOutput is always one
+// update old there (and 0 the first time). Only use it while the boost hack is on.
+float Pull3DTargetBoostHook(ThreeDTable *table, float xLookup, float yLookup)
+{
+    if(pRamVariables.BoostHackEnable == HackEnabled && table == (ThreeDTable*) tTargetBoost)
+        return pRamVariables.TargetBoostOutput;
+    return Pull3DHooked(table, xLookup, yLookup);
+}
+#endif
+
 #if REQTORQUE_HACKS && PROG_MODE
 float Pull3DHookReqTorque(ThreeDTable* table, float xLookup, float yLookup)
 {

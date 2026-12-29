@@ -27,7 +27,15 @@ unsigned short CANBusECAUpdateCount CANDATA = 45;
 
 /* Mailboxes must be ones the stock ROM leaves alone; tools/verify_port.py checks.
    CUSTOM_CAN_ECA_MB: ethanol sensor receive (0x0EC).
-   CUSTOM_CAN_SPARE_MCS: mcsInactive leaves the mailboxes of unused slots 1-7 untouched. */
+   CUSTOM_CAN_SPARE_MCS: mcsInactive leaves the mailboxes of unused slots 1-7 untouched.
+   CUSTOM_CAN_BROADCAST_OFF: do not send 0x640/0x641, and do not copy their values every ms. */
+#ifdef CUSTOM_CAN_BROADCAST_OFF
+#define CUSTOM_CAN_BROADCAST_MCS mcsInactive
+#define CUSTOM_CAN_BROADCAST_RATE 0
+#else
+#define CUSTOM_CAN_BROADCAST_MCS mcsTrans
+#define CUSTOM_CAN_BROADCAST_RATE 10
+#endif
 #ifndef CUSTOM_CAN_ECA_MB
 #define CUSTOM_CAN_ECA_MB 19
 #endif
@@ -45,8 +53,8 @@ CanMessageSetupStruct ccm04 CANDATA = {.id = 0x000,	.ext = 0,	.dlc = 0,	.bus = 0
 CanMessageSetupStruct ccm05 CANDATA = {.id = 0x000,	.ext = 0,	.dlc = 0,	.bus = 0,	.mailBox = 24,	.mcs = CUSTOM_CAN_SPARE_MCS, 	.nmc = 0, .rate =  0, .callback = 0};
 CanMessageSetupStruct ccm06 CANDATA = {.id = 0x000, .ext = 0,	.dlc = 0,	.bus = 0,	.mailBox = 25,	.mcs = CUSTOM_CAN_SPARE_MCS, 	.nmc = 0, .rate =  0, .callback = 0};
 CanMessageSetupStruct ccm07 CANDATA = {.id = 0x000,	.ext = 0,	.dlc = 0,	.bus = 0,	.mailBox = 26,	.mcs = CUSTOM_CAN_SPARE_MCS, 	.nmc = 0, .rate =  0, .callback = 0};
-CanMessageSetupStruct ccm08 CANDATA = {.id = 0x640,	.ext = 0,	.dlc = 8,	.bus = 0,	.mailBox = 27,	.mcs = mcsTrans, 	.nmc = 0, .rate =  10, .callback = 0};
-CanMessageSetupStruct ccm09 CANDATA = {.id = 0x641,	.ext = 0,	.dlc = 8,	.bus = 0,	.mailBox = 28,	.mcs = mcsTrans, 	.nmc = 0, .rate =  10, .callback = 0};
+CanMessageSetupStruct ccm08 CANDATA = {.id = 0x640,	.ext = 0,	.dlc = 8,	.bus = 0,	.mailBox = 27,	.mcs = CUSTOM_CAN_BROADCAST_MCS, 	.nmc = 0, .rate = CUSTOM_CAN_BROADCAST_RATE, .callback = 0};
+CanMessageSetupStruct ccm09 CANDATA = {.id = 0x641,	.ext = 0,	.dlc = 8,	.bus = 0,	.mailBox = 28,	.mcs = CUSTOM_CAN_BROADCAST_MCS, 	.nmc = 0, .rate = CUSTOM_CAN_BROADCAST_RATE, .callback = 0};
 #if RLIVETUNER_DYNAMIC_PUSH
 CanMessageSetupStruct ccm10 CANDATA = {.id = PUSH_REQUEST_ID, .dlc = 8, .mailBox = PUSH_RX_MB, .mcs = mcsReceiveBase, .nmc = 0};
 CanMessageSetupStruct ccm11 CANDATA = {.id = PUSH_DATA_ID, .dlc = 8, .mailBox = PUSH_TX_MB, .mcs = mcsTrans};
@@ -96,9 +104,15 @@ unsigned long cmDTaddr[cmDTCount] CANDATA = {
 // this controls whether the address table cmdtaddr is checked.
 // it is also the input to the format conversion	
 unsigned char cmDTtypeIn[cmDTCount] CANDATA = {
+#ifdef CUSTOM_CAN_BROADCAST_OFF
+	dtUndefined,dtUndefined,
+	dtUndefined,dtUndefined,dtUndefined,dtUndefined,
+	dtUndefined,dtUndefined,dtUndefined,dtUndefined,
+#else
 	dtFloat,dtFloat,
 	dtFloat,dtFloat,dtChar,dtChar,
 	dtFloat,dtUndefined,dtUndefined,dtUndefined,
+#endif
 	dtUndefined,dtUndefined,dtUndefined,dtUndefined,
 	dtUndefined,dtUndefined};
 

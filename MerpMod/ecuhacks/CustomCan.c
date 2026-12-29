@@ -191,8 +191,15 @@ static void dynamicPushTick(void)
 
 void setupMailBoxStruct(CanMessageSetupStruct* cs)
 {
-	unsigned short* ptr;	
-	ptr = (unsigned short*)(0xFFFFD100+ 0x800*(unsigned short)(cs->bus&0x01) + 0x20*(unsigned short)(cs->mailBox&0x1F));
+	volatile unsigned short* ptr;	
+	ptr = (volatile unsigned short*)(0xFFFFD100+ 0x800*(unsigned short)(cs->bus&0x01) + 0x20*(unsigned short)(cs->mailBox&0x1F));
+#ifdef CUSTOM_CAN_CLEAR_MASK
+	// Mailboxes are RAM, undefined after power on. A mask bit left at 1 makes the mailbox take other IDs,
+	// and the hardware searches from mailbox 31 down, so it would take them from the stock mailboxes.
+	ptr[2] = 0x0700; // inactive until the ID and mask are valid
+	ptr[8] = 0;
+	ptr[9] = 0;
+#endif
 	if(cs->ext == 0) //11-bit, not extended
 		{
 		ptr[0] = ((unsigned short)cs->id<<4)&0x7FF0;

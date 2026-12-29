@@ -23,7 +23,12 @@
 // Stock uses HCAN0 mailboxes 1-19; 19 receives ID 0x51B, which the ethanol sensor
 // message (0x0EC) used to replace. Mailbox 20 is free.
 #define CUSTOM_CAN_ECA_MB 20
+// Clear the filter mask of every mailbox MerpMod sets up (SH7058 mailbox layout).
+#define CUSTOM_CAN_CLEAR_MASK
 #define CUSTOM_CAN_SPARE_MCS mcsInactive // unused slots leave their mailbox alone
+// Nothing on this car reads the gauge messages 0x640 and 0x641, and RLiveTuner logs over 0x642/0x643.
+// Remove this line to send them again (every 10 ms, mailboxes 27 and 28).
+#define CUSTOM_CAN_BROADCAST_OFF
 // Counts knock events per measurement slot. Experimental and off by default:
 // it hooks the knock detector. See ecuhacks/KNOCK_SLOTS.md before enabling it.
 #ifndef KNOCK_SLOT_RECORDER
@@ -87,9 +92,15 @@
 
 #define dCalId (0x00002000)
 #define dEcuId (0x000D3440)
+// Main checksum word (0x2000-0xFFAF7), different for every build and tune
+#define dRomChecksum (0x000FFB88)
+// Checksum the persistent settings and RAM tuned tables, see Initializer.c
+#define RAM_SETTINGS_CHECK
 #define dRomHoleStart (0x000E1E30)
 #define pRamHoleStart (0xFFFFAFB0)
-#define pRamHoleEnd (0xFFFFBF8F)
+// The boot code runs at every reset with its stack at 0xFFFFBFA0 and overwrites memory down to
+// 0xFFFFBF40. RAM tables there would be lost, and the settings checksum would fail at every start.
+#define pRamHoleEnd (0xFFFFBEFF)
 #define sPull2DFloat (0x000020AC)
 #define sPull3DFloat (0x00002160)
 
@@ -137,6 +148,11 @@
 #define sRevLimEnd (0x0003B8C8)
 #define pFlagsRevLim ((unsigned char*)0xFFFF7C60)
 #define RevLimBitMask (0x01)
+// Choose the limit from clutch and speed only, see RevLimiter.c. Uses the vehicle speed and
+// the manifold pressure limit for fuel resume that suit the stock limiter on this ROM.
+#define REVLIM_CLUTCH_SPEED_LIMITS
+#define pRevLimVehicleSpeed ((float*)0xFFFF6E18)
+#define dRevLimResumeMap ((float*)0x000C9BD0)
 
 /////////////////////
 // Speed Density Hack
@@ -171,6 +187,8 @@
 #define hPullTargetBoost (0x00017EE0)
 #define hTableTargetBoost (0x00017EE8)
 #define tTargetBoost (0x000A4170)
+// Keep the table pointer stock, so target boost is current while the boost hack is off.
+#define TARGETBOOST_KEEP_OEM_TABLE
 #define hTableTargetBoostAlt (0x00017edc)
 #define tTargetBoostAlt (0x000A4154)
 
@@ -211,6 +229,11 @@
 #define sBaseTiming (0x0003FF8A)
 #define pBaseTiming (0xFFFF7E60)
 #define hPull3DTiming (0x00040150)
+// Keep the four table pointers below stock, so the OEM cruise/non-cruise blend and
+// AVCS reference correction still work while the timing hack is off.
+#define TIMING_KEEP_OEM_TABLES
+// hBaseTiming and hPolf already call both hacks; do not run them again from EcuHacksMain.
+#define TIMING_POLF_OWN_HOOKS_ONLY
 #define hTableBaseTimingPCruise (0x00040154)
 #define tBaseTimingPCruise (0x000A69E4)
 #define hTableBaseTimingPNonCruise (0x0004015C)
@@ -331,7 +354,7 @@
 #define SSM_B7_TX_BUFFER 0xFFFFAA5F
 #define SSM_B7_TX_COUNT 0xFFFFAAB8
 #define SSM_B7_WINDOW_START 0x00FFB124
-#define SSM_B7_WINDOW_END 0x00FFBF90
+#define SSM_B7_WINDOW_END 0x00FFBF00
 #define SSM_B7_RECV 0x00096842
 #define SSM_B7_SEND 0x000967DE
 #define SSM_B7_NRC 0x000929D4

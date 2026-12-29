@@ -326,7 +326,9 @@ DEFINERAMVAR("MerpMod Launch Control RPM",LaunchControlCut,"float","E1309");
 DEFINERAMVAR("MerpMod Launch Control Hysteresis",LaunchControlHyst,"float","E1310");
 DEFINERAMVAR("MerpMod FFS Delta (Auto)",FlatFootShiftAutoDelta,"float","E1314");
 DEFINERAMVAR("MerpMod FFS Delta (Static)",FlatFootShiftStaticDelta,"float","E1315");
+#if !(defined(RAM_SETTINGS_CHECK) && defined(REVLIM_CLUTCH_SPEED_LIMITS))
 DEFINERAMVAR("MerpMod FFS Engagement RPM",FFSRPM,"float","E1312");
+#endif
 DEFINERAMVAR("MerpMod FFS Speed Threshold",FlatFootShiftSpeedThreshold,"float","E1313");
 DEFINERAMVAR("MerpMod LC Speed Threshold",LaunchControlSpeedMax,"float","E1301");
 #endif

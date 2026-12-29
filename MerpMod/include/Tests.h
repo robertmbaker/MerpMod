@@ -64,6 +64,9 @@ extern void SetBrake(int value);
 extern unsigned char GetFuelCutFlag() __attribute__ ((section ("Misc")));
 extern void RevLimUnitTest(unsigned char flag, int brake, int clutch, float throttle, float mph, float rpm) __attribute__ ((section ("Misc")));
 extern void RevLimUnitTests() __attribute__ ((section ("Misc")));
+#ifdef RAM_SETTINGS_CHECK
+extern void RamSettingsCheckTests() __attribute__ ((section ("Misc")));
+#endif
 #endif
 
 #if SD_HACKS

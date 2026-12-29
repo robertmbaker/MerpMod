@@ -83,6 +83,10 @@ void RevLimUnitTest(unsigned char flag, int brake, int clutch, float throttle, f
 	*pThrottlePlate = throttle;
 	*pEngineSpeed = rpm;
 	*pVehicleSpeed = mph;
+#ifdef pRevLimVehicleSpeed
+	*pRevLimVehicleSpeed = mph;
+#endif
+	*pManifoldAbsolutePressure = 760.0f;
 
 	//Clear flag
 	*pFlagsRevLim = flag;
@@ -90,6 +94,95 @@ void RevLimUnitTest(unsigned char flag, int brake, int clutch, float throttle, f
 	RevLimCode();
 }
 
+#ifdef REVLIM_CLUTCH_SPEED_LIMITS
+// Limits picked by clutch and speed only, see RevLimiter.c.
+void RevLimUnitTests()
+{
+	float slow = DefaultLaunchControlSpeedMax;
+	float fast = DefaultFlatFootShiftSpeedThreshold > slow ? DefaultFlatFootShiftSpeedThreshold : slow + 1;
+	float ffsCut = DefaultRedLineCut - DefaultFlatFootShiftStaticDelta;
+
+	//Redline: cuts at the limit itself
+	RevLimUnitTest(0x00,0,0,100,50,DefaultRedLineCut-1);
+	Assert(!GetFuelCutFlag() && !pRamVariables.LCEngaged && !pRamVariables.FFSEngaged, "RedLine: fuel below the limit");
+	RevLimUnitTest(0x00,0,0,100,50,DefaultRedLineCut);
+	Assert(GetFuelCutFlag(), "RedLine: cut at the limit");
+	*pEngineSpeed = DefaultRedLineCut - DefaultRedLineHyst;
+	RevLimCode();
+	Assert(GetFuelCutFlag(), "RedLine: still cut at the resume RPM");
+	*pEngineSpeed -= 1;
+	#ifdef dRevLimResumeMap
+	*pManifoldAbsolutePressure = *dRevLimResumeMap;
+	RevLimCode();
+	Assert(GetFuelCutFlag(), "RedLine: still cut while manifold pressure is high");
+	*pManifoldAbsolutePressure = 760.0f;
+	#endif
+	RevLimCode();
+	Assert(!GetFuelCutFlag(), "RedLine: resume");
+
+	//Launch: brake and clutch timing do not matter, high boost does not hold the cut
+	RevLimUnitTest(0x00,1,1,100,slow,DefaultLaunchControlCut-1);
+	Assert(!GetFuelCutFlag() && pRamVariables.LCEngaged == 1, "Launch: engaged below the limit");
+	*pEngineSpeed = DefaultLaunchControlCut;
+	RevLimCode();
+	Assert(GetFuelCutFlag(), "Launch: cut at the limit");
+	*pEngineSpeed = DefaultLaunchControlCut - DefaultLaunchControlHyst - 1;
+	*pManifoldAbsolutePressure = 2500.0f;
+	RevLimCode();
+	Assert(!GetFuelCutFlag() && pRamVariables.LCEngaged == 1, "Launch: resume at any manifold pressure");
+	RevLimUnitTest(0x00,0,0,100,0,DefaultLaunchControlCut+100);
+	Assert(!GetFuelCutFlag() && !pRamVariables.LCEngaged, "Launch: not with the clutch out");
+
+	//Launch throttle threshold
+	RevLimUnitTest(0x00,0,1,LCMinimumThrottle-1,0,DefaultLaunchControlCut+100);
+	Assert(!GetFuelCutFlag() && !pRamVariables.LCEngaged, "Launch: not below its throttle threshold");
+
+	//Flat foot shift
+	RevLimUnitTest(0x00,1,1,100,fast,ffsCut);
+	Assert((ffsCut < DefaultFlatFootShiftRpmThreshold) || (GetFuelCutFlag() && pRamVariables.FFSEngaged == 2), "FFS: cut at the limit");
+	SetClutch(0);
+	*pEngineSpeed = DefaultFlatFootShiftRpmThreshold + 1;
+	RevLimCode();
+	Assert(!GetFuelCutFlag() && !pRamVariables.FFSEngaged, "FFS: ends with the clutch out");
+
+	//A launch limit above the redline is ignored
+	RevLimUnitTest(0x00,0,1,100,0,1000);
+	pRamVariables.LaunchControlCut = DefaultRedLineCut + 100;
+	*pEngineSpeed = DefaultRedLineCut;
+	RevLimCode();
+	Assert(GetFuelCutFlag() && !pRamVariables.LCEngaged, "Launch: a limit above the redline is ignored");
+
+	#if PROG_MODE
+	RevLimUnitTest(0x00,0,1,100,0,1000);
+	pRamVariables.ValetMode = ValetModeEnabled;
+	*pEngineSpeed = ValetModeRevLim;
+	RevLimCode();
+	Assert(GetFuelCutFlag() && !pRamVariables.LCEngaged, "Valet: own limit, no launch control");
+	#endif
+
+	//Invalid sensor values (NaN) cut fuel, and give the launch limit with the clutch in
+	RevLimUnitTest(0x00,0,0,100,50,1000);
+	*(unsigned long*)pEngineSpeed = 0x7FC00000;
+	RevLimCode();
+	Assert(GetFuelCutFlag(), "Invalid RPM: cut");
+	RevLimUnitTest(0x00,0,1,100,fast,DefaultLaunchControlCut);
+	*pFlagsRevLim = 0;
+	*(unsigned long*)pRevLimVehicleSpeed = 0x7FC00000;
+	RevLimCode();
+	Assert(GetFuelCutFlag() && pRamVariables.LCEngaged == 1, "Invalid speed: launch limit");
+	RevLimUnitTest(0x00,0,1,100,0,DefaultLaunchControlCut);
+	*pFlagsRevLim = 0;
+	*(unsigned long*)pThrottlePlate = 0x7FC00000;
+	RevLimCode();
+	Assert(GetFuelCutFlag() && pRamVariables.LCEngaged == 1, "Invalid throttle: launch limit");
+
+	//Other bits of the flag byte stay as they are
+	RevLimUnitTest(0xFE,0,0,100,50,DefaultRedLineCut);
+	Assert(*pFlagsRevLim == 0xFF, "Cut sets one bit");
+	RevLimUnitTest(0xFF,0,0,100,50,1000);
+	Assert(*pFlagsRevLim == (unsigned char)~RevLimBitMask, "Resume clears one bit");
+}
+#else
 // Test the rev limiter hack.
 void RevLimUnitTests()
 {
@@ -289,6 +382,7 @@ void RevLimUnitTests()
 	Assert(pRamVariables.RedLineCut > pRamVariables.RedLineCut - pRamVariables.RedLineHyst, "RedLine cut/resume sanity.");
 	Assert(pRamVariables.LaunchControlCut > pRamVariables.LaunchControlCut - pRamVariables.LaunchControlHyst, "LaunchControl cut/resume sanity.");
 }
+#endif
 
 #endif
 
